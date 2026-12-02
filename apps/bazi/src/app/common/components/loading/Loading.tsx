@@ -11,11 +11,14 @@ export function Loading({
   message,
   canLeave = false,
   translating = false,
+  stepMs = 6000,
 }: {
   message?: string;
   canLeave?: boolean;
   /** 英文介面排盤：中文主版本產生完後還要翻成英文，多顯示一個步驟 */
   translating?: boolean;
+  /** 每個步驟停多久（訪客體驗不用真的等 AI，跑快一點） */
+  stepMs?: number;
 }) {
   const { locale, t } = useLocale();
   const { steps, knowledge: KNOWLEDGE } = LOADING_CONTENT[locale];
@@ -26,9 +29,9 @@ export function Loading({
   useEffect(() => {
     const stepTimer = setInterval(() => {
       setStepIdx((prev) => Math.min(prev + 1, STEPS.length - 1));
-    }, 6000);
+    }, stepMs);
     return () => clearInterval(stepTimer);
-  }, []);
+  }, [stepMs]);
 
   useEffect(() => {
     const cardTimer = setInterval(() => {

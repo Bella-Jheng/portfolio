@@ -85,6 +85,7 @@ const zh = {
   'form.dateValue': '{year} 年 {month} 月 {day} 日',
   'form.hourValue': '{hour} 時',
   'form.notProvided': '未提供',
+  'form.demoLocked': '訪客體驗使用範例生辰，資料已經填好、不能修改，直接按「開始排盤」就好。',
   'form.cannotChange': '⚠ 送出後即無法更改，請確認以上資料正確無誤。',
 
   // 身強弱校正問卷
@@ -414,6 +415,7 @@ const en: Record<MessageKey, string> = {
   'form.dateValue': '{month}/{day}/{year}',
   'form.hourValue': '{hour}:00',
   'form.notProvided': 'Not provided',
+  'form.demoLocked': 'The guest demo uses a sample birth date. It is filled in and locked — just press “Build My Chart”.',
   'form.cannotChange': "⚠ You can't change these details after submitting. Please make sure they're correct.",
 
   'calib.title': 'Fine-tune your chart: how were these years?',
