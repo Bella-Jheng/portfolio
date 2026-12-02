@@ -27,6 +27,21 @@ export function useFeedback() {
   });
 }
 
+/** 許願：送出後重新抓列表，新的願望馬上出現在許願池 */
+export function useAddFeedback() {
+  const apiFetch = useFetcher();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (message: string) =>
+      apiFetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message }),
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['feedback'] }),
+  });
+}
+
 export function useUpdateFeedbackStatus() {
   const apiFetch = useFetcher();
   const queryClient = useQueryClient();
