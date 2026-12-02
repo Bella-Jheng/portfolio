@@ -1,7 +1,7 @@
 'use client';
 
 import { DemoLink } from '../demo/DemoLink';
-import { PostCard } from '../learn/LearnBlogList';
+import { PostCard } from '../learn/PostCard';
 import { useLocale } from '../../../lib/i18n/locale-context';
 import { LEARN_ARTICLES } from '../../../lib/seo/learn-articles';
 
@@ -20,10 +20,10 @@ export function HomeLearnLinks() {
             {t('learn.viewAll')} →
           </DemoLink>
         </div>
-        <ul className="mt-8 md:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+        <ul className="mt-8 md:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
           {LEARN_ARTICLES.slice(0, 4).map((article) => (
             <li key={article.slug}>
-              <PostCard article={article} compact />
+              <PostCard article={article} />
             </li>
           ))}
         </ul>
