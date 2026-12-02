@@ -22,9 +22,27 @@ export interface LearnArticleContent {
   sections: LearnSection[];
 }
 
+/** 部落格分類 */
+export type LearnCategory = 'basics' | 'tenGods' | 'structure' | 'yearly';
+
+export const LEARN_CATEGORIES: Record<LearnCategory, Record<Locale, string>> = {
+  basics: { zh: '八字入門', en: 'Basics' },
+  tenGods: { zh: '十神', en: 'Ten Gods' },
+  structure: { zh: '格局強弱', en: 'Chart strength' },
+  yearly: { zh: '流年運勢', en: 'Yearly luck' },
+};
+
+/** 封面配色：依文章主題對應五行的顏色 */
+export type CoverTone = 'wood' | 'fire' | 'earth' | 'metal' | 'water';
+
 export interface LearnArticle {
   slug: string;
   emoji: string;
+  category: LearnCategory;
+  /** 封面上的大字和配色 */
+  cover: { char: string; tone: CoverTone };
+  /** 發布日 */
+  published: string;
   /** 最後更新日（sitemap、結構化資料用） */
   updated: string;
   keywords: string[];
@@ -33,7 +51,184 @@ export interface LearnArticle {
 
 export const LEARN_ARTICLES: LearnArticle[] = [
   {
+    slug: 'strong-weak-day-master',
+    category: 'structure',
+    cover: { char: '強', tone: 'metal' },
+    published: '2026-12-02',
+    emoji: '⚖️',
+    updated: '2026-12-02',
+    keywords: ['身強身弱', '從強', '從弱', '從格', '八字身強', '八字身弱', '身強身弱個性', '身強身弱流年'],
+    content: {
+      zh: {
+        title: '身強、身弱、從強、從弱是什麼？個性差異與流年影響一次看懂',
+        h1: '身強、身弱、從強、從弱：個性差在哪？遇到流年又會怎樣？',
+        description:
+          '八字的身強、身弱、從強、從弱怎麼判斷？四種格局的個性有什麼不同、各自喜歡和害怕哪些五行，以及為什麼同一個流年，有人很順、有人很卡。',
+        summary: '同樣遇到 2027 丁未年，為什麼有人很順、有人很卡？關鍵在日主的強弱。',
+        intro: [
+          '看八字時，常聽到「你是身強」「他是身弱」，甚至還有「從強」「從弱」。這四個詞說的都是同一件事：日主（代表你自己的那個字）在整張命盤裡，力量是大還是小。',
+          '強弱本身沒有好壞，但它決定了你適合用什麼方式做事、哪些五行對你有幫助，也決定了每一年的流年對你是助力還是壓力。這篇用白話把四種格局一次講清楚。',
+        ],
+        sections: [
+          {
+            heading: '日主的強弱怎麼判斷？',
+            paragraphs: [
+              '傳統上看三件事：出生的月份是不是日主當令的季節（得令）、地支裡有沒有同類的根（得地）、天干上有沒有幫手（得勢）。說得更簡單一點，就是把命盤裡「幫助你」和「消耗你」的力量放在一起比。',
+              '幫助日主的是「印」（生我）和「比劫」（同我）；消耗日主的是「食傷」（我生）、「財」（我剋）和「官殺」（剋我）。命格貓排盤時會依位置給每個字不同的分量，加總後算出幫助的力量占多少。',
+            ],
+            table: {
+              head: ['格局', '幫助日主的力量', '狀態'],
+              rows: [
+                ['身強', '約一半以上', '日主有力，但命盤裡仍有足夠的財、官、食傷可以發揮'],
+                ['身弱', '不到一半', '日主力量不足，需要印和比劫來撐'],
+                ['從強', '超過八成', '幾乎整張命盤都在幫日主，消耗的力量弱到可以忽略'],
+                ['從弱', '不到兩成', '日主幾乎沒有根也沒有幫手，整張命盤都是財、官、食傷'],
+              ],
+            },
+          },
+          {
+            heading: '「從」是什麼意思？',
+            paragraphs: [
+              '從強、從弱合稱「從格」。一般的命盤，是要讓強的變弱一點、弱的變強一點，追求平衡；但當一邊壓倒性地大，硬要去平衡反而會出問題，這時就要「順從」那股最強的力量。',
+              '所以從強的人，不是要被削弱，而是要順著旺勢走；從弱的人，也不是要被補強，而是要順著財、官、食傷的大環境走。從格的條件很嚴格，相對少見。因為判斷影響很大，命格貓遇到這兩種情況時，會請你回想過去幾個特定年份過得好不好，用實際經驗來校正。',
+            ],
+          },
+          {
+            heading: '四種格局的個性差異',
+            paragraphs: ['以下是傳統上常見的傾向，實際還要看十神組合，不要直接對號入座：'],
+            table: {
+              head: ['格局', '個性傾向', '優勢', '要留意'],
+              rows: [
+                ['身強', '有主見、自信、行動力強，習慣自己做決定', '能扛責任、抗壓性高、敢衝', '容易固執，聽不太進別人的意見'],
+                ['身弱', '細膩體貼、觀察力好，重視合作與關係', '協調能力強、懂得借力、敏感度高', '容易累，壓力大時會退縮，需要支持'],
+                ['從強', '意志非常堅定，認定一件事就一路走到底', '專注、專精、毅力驚人', '不太會轉彎，遇到逆風時反彈很大'],
+                ['從弱', '隨和、適應力極強，懂得順勢而為', '能在大環境裡找到位置，善於配合', '容易被環境帶著走，要練習保有自己的想法'],
+              ],
+            },
+          },
+          {
+            heading: '喜用神：各自喜歡、害怕哪些五行',
+            paragraphs: ['強弱決定了用神。注意身強和從強、身弱和從弱，喜忌剛好相反：'],
+            table: {
+              head: ['格局', '喜（用神）', '忌'],
+              rows: [
+                ['身強', '財、官殺、食傷（消耗多餘的力量）', '印、比劫（再加強會過旺）'],
+                ['身弱', '印、比劫（補足力量）', '財、官殺、食傷（再消耗會撐不住）'],
+                ['從強', '印、比劫（順著旺勢）', '財、官殺、食傷（逆著旺勢）'],
+                ['從弱', '財、官殺、食傷（順著大環境）', '印、比劫（逆著大環境）'],
+              ],
+            },
+          },
+          {
+            heading: '和流年的關係：同一年，為什麼有人順、有人卡？',
+            paragraphs: [
+              '每一年的流年都帶著某種五行。流年的五行如果是你的喜用神，這一年做起事來比較順；如果是忌神，就容易覺得壓力大、阻礙多。因為四種格局的喜忌不同，同一個流年對每個人的影響也不一樣。',
+              '以 2027 丁未年為例：丁是火、未是土。對戊土日主來說，丁火是正印、未土是劫財，都是「幫助日主」的力量。同樣是戊土，四種格局的感受會差很多：',
+            ],
+            list: [
+              '身強的戊土：本來就很旺，再被加強，容易更固執、跟人比較或競爭，花錢也要多留意。',
+              '身弱的戊土：正好補到需要的力量，貴人運好、做事得到支持，是相對順的一年。',
+              '從強的戊土：順著旺勢走，通常也是順的一年，適合專心衝刺自己擅長的事。',
+              '從弱的戊土：被拉回不擅長的方向，反而容易卡關，做決定前多聽聽身邊人的意見。',
+            ],
+          },
+          {
+            heading: '強弱之外，還要看什麼？',
+            paragraphs: [
+              '流年只是其中一層，十年一換的大運也很重要：大運是喜用、流年是忌神，影響會被減輕；兩者都是忌神，才需要特別小心。此外，流年地支和命盤地支的沖、合，也會讓事情產生變動。',
+              '想知道自己是哪一種格局、今年的流年對你是助力還是壓力，可以用命格貓免費排盤。結果頁會寫出你的格局和喜忌，今年的運勢分析也是依你的強弱推算的。',
+            ],
+          },
+        ],
+      },
+      en: {
+        title: 'Strong, Weak and Follow Charts in Bazi: Personality and Yearly Luck',
+        h1: 'Strong, weak, follow-strong and follow-weak charts: how they differ and how each year affects them',
+        description:
+          'How Bazi decides whether a Day Master is strong, weak, follow-strong or follow-weak, how the four types differ in personality and favourable elements, and why the same year can go well for one person and badly for another.',
+        summary: 'Why does the same year feel easy for some and hard for others? It starts with your chart’s strength.',
+        intro: [
+          'In Bazi you often hear “a strong chart” or “a weak chart”, and sometimes “follow strong” or “follow weak”. All four describe one thing: how much power your Day Master — the character that represents you — has in the chart.',
+          'Strength is not good or bad, but it decides how you work best, which elements help you, and whether each year’s energy supports or strains you.',
+        ],
+        sections: [
+          {
+            heading: 'How is strength decided?',
+            paragraphs: [
+              'Traditionally you check whether you were born in the Day Master’s season, whether the branches hold its roots, and whether other stems support it. Put simply, you compare what supports you with what drains you.',
+              'Resource (produces me) and Companion (same as me) support the Day Master; Output (I produce), Wealth (I control) and Officer (controls me) drain it. Bazi Cat weights each character by position and works out the share of support.',
+            ],
+            table: {
+              head: ['Type', 'Share of support', 'What it means'],
+              rows: [
+                ['Strong', 'About half or more', 'The Day Master is powerful, with enough Wealth, Officer and Output to use it'],
+                ['Weak', 'Less than half', 'The Day Master needs Resource and Companion to hold up'],
+                ['Follow strong', 'Over 80%', 'Almost the whole chart supports the Day Master'],
+                ['Follow weak', 'Under 20%', 'The Day Master has almost no root or help'],
+              ],
+            },
+          },
+          {
+            heading: 'What does “follow” mean?',
+            paragraphs: [
+              'Normally a chart seeks balance. But when one side is overwhelming, forcing balance backfires, so the chart “follows” the dominant force instead. Follow charts are rare and have strict conditions.',
+              'Because this changes the whole reading, Bazi Cat asks how a few specific past years went for you whenever it detects a follow chart, and uses your answers to confirm it.',
+            ],
+          },
+          {
+            heading: 'Personality differences',
+            table: {
+              head: ['Type', 'Tendency', 'Strengths', 'Watch out for'],
+              rows: [
+                ['Strong', 'Confident, decisive, likes to lead', 'Takes responsibility, handles pressure', 'Can be stubborn'],
+                ['Weak', 'Attentive, observant, values cooperation', 'Coordination, sensitivity, finds support', 'Tires easily, may retreat under stress'],
+                ['Follow strong', 'Extremely determined, single-minded', 'Focus, mastery, persistence', 'Hard to change course'],
+                ['Follow weak', 'Easy-going and highly adaptable', 'Finds a place in any environment', 'Can lose sight of what they want'],
+              ],
+            },
+          },
+          {
+            heading: 'Favourable elements',
+            paragraphs: ['Strong and follow-strong — and weak and follow-weak — have opposite needs:'],
+            table: {
+              head: ['Type', 'Favourable', 'Unfavourable'],
+              rows: [
+                ['Strong', 'Wealth, Officer, Output', 'Resource, Companion'],
+                ['Weak', 'Resource, Companion', 'Wealth, Officer, Output'],
+                ['Follow strong', 'Resource, Companion', 'Wealth, Officer, Output'],
+                ['Follow weak', 'Wealth, Officer, Output', 'Resource, Companion'],
+              ],
+            },
+          },
+          {
+            heading: 'Yearly luck: why the same year feels different',
+            paragraphs: [
+              'Each year carries an element. If it is one of your favourable elements, the year tends to flow; if not, it brings more pressure. Since the four types want different things, the same year affects them differently.',
+              'Take 2027 (Ding Wei: Fire over Earth) for a Wu Earth Day Master. Ding is Direct Resource and Wei is Rob Wealth — both support the Day Master:',
+            ],
+            list: [
+              'Strong Wu Earth: already powerful and now stronger — watch stubbornness, rivalry and spending.',
+              'Weak Wu Earth: gets exactly the support it needs — mentors and help make it a smoother year.',
+              'Follow-strong Wu Earth: goes with its momentum — usually a good year to push what it does best.',
+              'Follow-weak Wu Earth: pulled against its flow — more friction, so ask for advice before big decisions.',
+            ],
+          },
+          {
+            heading: 'Beyond strength',
+            paragraphs: [
+              'Your ten-year luck cycle matters too: a favourable cycle softens an unfavourable year, and two unfavourable layers call for extra care. Clashes and combinations between the year’s branch and your chart also bring change.',
+              'Build your chart free with Bazi Cat to see your type, your favourable elements and a yearly forecast based on them.',
+            ],
+          },
+        ],
+      },
+    },
+  },
+  {
     slug: 'day-master',
+    category: 'basics',
+    cover: { char: '日', tone: 'fire' },
+    published: '2026-12-02',
     emoji: '🌱',
     updated: '2026-12-02',
     keywords: ['日主', '日元', '日主是什麼', '八字日主', '十天干個性'],
@@ -149,6 +344,9 @@ export const LEARN_ARTICLES: LearnArticle[] = [
   },
   {
     slug: 'ten-gods',
+    category: 'tenGods',
+    cover: { char: '神', tone: 'water' },
+    published: '2026-12-02',
     emoji: '🧭',
     updated: '2026-12-02',
     keywords: ['十神', '八字十神', '正官', '七殺', '傷官', '食神', '正財', '偏財', '正印', '偏印'],
@@ -266,6 +464,9 @@ export const LEARN_ARTICLES: LearnArticle[] = [
   },
   {
     slug: 'five-elements',
+    category: 'basics',
+    cover: { char: '五', tone: 'wood' },
+    published: '2026-12-02',
     emoji: '🔥',
     updated: '2026-12-02',
     keywords: ['五行', '五行相生相剋', '五行屬性', '喜用神', '五行缺什麼'],
@@ -370,6 +571,9 @@ export const LEARN_ARTICLES: LearnArticle[] = [
   },
   {
     slug: '2027-fortune',
+    category: 'yearly',
+    cover: { char: '未', tone: 'earth' },
+    published: '2026-12-02',
     emoji: '🐑',
     updated: '2026-12-02',
     keywords: ['2027 流年', '2027 運勢', '丁未年', '2027 八字', '羊年運勢'],
@@ -470,6 +674,21 @@ export const LEARN_ARTICLES: LearnArticle[] = [
     },
   },
 ];
+
+/** 閱讀時間（分鐘）：中文每分鐘約 400 字、英文約 200 字 */
+export function readingMinutes(content: LearnArticleContent, locale: Locale): number {
+  const text = [
+    ...content.intro,
+    ...content.sections.flatMap((section) => [
+      section.heading,
+      ...(section.paragraphs ?? []),
+      ...(section.list ?? []),
+      ...(section.table?.rows.flat() ?? []),
+    ]),
+  ].join('');
+  const units = locale === 'zh' ? text.replace(/\s/g, '').length / 400 : text.split(/\s+/).length / 200;
+  return Math.max(1, Math.round(units));
+}
 
 export function findLearnArticle(slug: string): LearnArticle | undefined {
   return LEARN_ARTICLES.find((article) => article.slug === slug);

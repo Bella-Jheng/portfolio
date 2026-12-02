@@ -283,9 +283,8 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 八字小知識 + 常見問題（SEO：長尾關鍵字入口、FAQ 結構化資料） */}
+      {/* 八字小知識（SEO：長尾關鍵字入口） */}
       <HomeLearnLinks />
-      <HomeFaq />
 
       {/* Closing CTA */}
       <section className="bg-white px-6 md:px-8 py-16 md:py-24 text-center">
@@ -297,6 +296,9 @@ export default function LandingPage() {
           {demoStarting || (startAfterLogin.current && readingLoading) ? t('demo.starting') : t('home.cta')}
         </button>
       </section>
+
+      {/* 常見問題：放在「開始測算」下面 */}
+      <HomeFaq />
     </>
   );
 }
