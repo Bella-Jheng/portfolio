@@ -216,7 +216,9 @@ class ReadingService {
       input.gender as Gender,
       input.strengthCalibration,
     );
-    const fortune = await generateBaziReading({ ...input, gender: input.gender as Gender, pillars, ...context });
+    // 姓名不送給 AI（隱私），只用來存在命盤上給前端顯示
+    const { name: _name, ...aiInput } = input;
+    const fortune = await generateBaziReading({ ...aiInput, gender: input.gender as Gender, pillars, ...context });
     // 英文介面排盤：中文主版本產生完，接著把結果頁一打開就看得到的部分翻成英文。
     // 翻譯失敗不影響排盤，結果頁切到英文時會再補翻
     let fortuneEn: Partial<FortuneReading> = {};
@@ -285,7 +287,6 @@ class ReadingService {
     const context = await this.buildGenerationContext(pillars, birthYear, birthMonth, birthDay, gender);
 
     const fortune = await generateBaziReading({
-      name: name ?? (existing.name as string | undefined),
       gender,
       birthYear,
       birthMonth,
@@ -363,7 +364,6 @@ class ReadingService {
       pillars,
       fortune,
       knowledge: context.knowledge,
-      name: data.name as string | undefined,
       gender: data.gender as Gender | undefined,
       majorFortuneInfo: context.majorFortuneInfo,
       locale,
@@ -399,15 +399,14 @@ class ReadingService {
     if (!data) throw new ServiceError(404, '找不到此命盤');
     assertCanAccessReading(data, userId, isAdmin);
 
-    const { birthYear, birthMonth, birthDay, birthHour, name, gender, pillars, fortune } = data as unknown as {
+    const { birthYear, birthMonth, birthDay, birthHour, gender, pillars, fortune } = data as unknown as {
       birthYear: number; birthMonth: number; birthDay: number; birthHour?: number;
-      name?: string; gender?: Gender; pillars: BaziPillars; fortune: FortuneReading;
+      gender?: Gender; pillars: BaziPillars; fortune: FortuneReading;
     };
 
     await chargeDemo(id, userId, 'detail', DEMO_LIMITS.details);
     const context = await this.buildGenerationContext(pillars, birthYear, birthMonth, birthDay, gender);
     const detail = await generateDetailedAnalysis({
-      name,
       gender,
       birthYear,
       birthMonth,

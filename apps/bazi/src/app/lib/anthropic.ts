@@ -41,8 +41,9 @@ async function withRetry<T>(fn: () => Promise<T>, retries = 3, delayMs = 2000): 
   throw new Error('Max retries reached');
 }
 
+// 隱私：送給 AI 的只有性別、出生時間和命盤，不送姓名、Google 帳號（email、uid）等可識別身分的資料；
+// 八字分析本來就用不到姓名，結果頁上「Hi, 名字」是前端用資料庫裡的姓名自己顯示的
 export async function generateBaziReading(params: {
-  name?: string;
   gender?: Gender;
   birthYear: number;
   birthMonth: number;
@@ -54,11 +55,10 @@ export async function generateBaziReading(params: {
   majorFortuneInfo?: { currentCycle: string; currentAnnual: string; currentMonth: string };
   strength: string;
 }): Promise<FortuneReading> {
-  const { name, gender, birthYear, birthMonth, birthDay, birthHour, pillars, knowledge, currentYear, majorFortuneInfo, strength } = params;
+  const { gender, birthYear, birthMonth, birthDay, birthHour, pillars, knowledge, currentYear, majorFortuneInfo, strength } = params;
 
   const genderText = gender === 'male' ? '男' : gender === 'female' ? '女' : '未提供';
   const birthTimeText = birthHour !== undefined ? `${birthHour}時` : '（未提供時辰）';
-  const nameText = name || '（未提供）';
 
   const knowledgeSection = knowledge
     ? `\n以下是命理知識庫，請根據這些知識進行分析：\n---\n${knowledge}\n---\n`
@@ -71,7 +71,6 @@ export async function generateBaziReading(params: {
   const prompt = `你是一位精通子平八字的命理師。請根據以下已排出的八字命盤，依照子平命理規則進行深度分析。
 ${knowledgeSection}${cycleSection}
 【命主資料】
-姓名：${nameText}
 性別：${genderText}
 出生：${birthYear}年${birthMonth}月${birthDay}日${birthTimeText}
 
@@ -196,7 +195,6 @@ const DETAIL_SECTIONS = {
 export type DetailSection = keyof typeof DETAIL_SECTIONS;
 
 export async function generateDetailedAnalysis(params: {
-  name?: string;
   gender?: Gender;
   birthYear: number;
   birthMonth: number;
@@ -210,11 +208,10 @@ export async function generateDetailedAnalysis(params: {
   sections: DetailSection[];
   existingSummary?: Partial<FortuneReading>;
 }): Promise<Partial<FortuneReading>> {
-  const { name, gender, birthYear, birthMonth, birthDay, birthHour, pillars, knowledge, currentYear, majorFortuneInfo, strength, sections, existingSummary } = params;
+  const { gender, birthYear, birthMonth, birthDay, birthHour, pillars, knowledge, currentYear, majorFortuneInfo, strength, sections, existingSummary } = params;
 
   const genderText = gender === 'male' ? '男' : gender === 'female' ? '女' : '未提供';
   const birthTimeText = birthHour !== undefined ? `${birthHour}時` : '（未提供時辰）';
-  const nameText = name || '（未提供）';
 
   const knowledgeSection = knowledge
     ? `\n以下是命理知識庫，請根據這些知識進行分析：\n---\n${knowledge}\n---\n`
@@ -234,7 +231,6 @@ export async function generateDetailedAnalysis(params: {
   const prompt = `你是一位精通子平八字的命理師。請根據以下已排出的八字命盤，依照子平命理規則進行深度分析。
 ${knowledgeSection}${cycleSection}${summarySection}
 【命主資料】
-姓名：${nameText}
 性別：${genderText}
 出生：${birthYear}年${birthMonth}月${birthDay}日${birthTimeText}
 
@@ -302,12 +298,11 @@ export async function answerCustomQuestion(params: {
   pillars: BaziPillars;
   fortune: FortuneReading;
   knowledge: string;
-  name?: string;
   gender?: Gender;
   majorFortuneInfo?: { currentCycle: string; currentAnnual: string };
   locale?: 'zh' | 'en';
 }): Promise<string> {
-  const { question, pillars, fortune, knowledge, name, gender, majorFortuneInfo, locale = 'zh' } = params;
+  const { question, pillars, fortune, knowledge, gender, majorFortuneInfo, locale = 'zh' } = params;
 
   const genderText = gender === 'male' ? '男' : gender === 'female' ? '女' : '未提供';
   const knowledgeSection = knowledge
@@ -321,7 +316,7 @@ export async function answerCustomQuestion(params: {
   const prompt = `你是一位精通子平八字的命理師。請根據以下資料回答問題。
 ${knowledgeSection}${cycleSection}
 【命主資料】
-姓名：${name || '（未提供）'}  性別：${genderText}
+性別：${genderText}
 
 【八字命盤】
 ${formatPillarsForPrompt(pillars)}
