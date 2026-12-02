@@ -3,10 +3,13 @@
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { BirthForm } from '../../common/components/birth-form/BirthForm';
+import { useDemoForm } from './use-demo-form';
 import { useCalculate, useResumeCalculation } from './api/use-calculate';
 import { CalcJobAbortedError } from '../../lib/calc-job-client';
 import { useLocale } from '../../lib/i18n/locale-context';
 import { localizeError, type MessageKey } from '../../lib/i18n/messages';
+import { Loading } from '../../common/components/loading/Loading';
+import { DEMO_STEP_MS } from './use-demo-form';
 
 const STEPS: MessageKey[] = ['form.stepLearn', 'form.stepFill', 'form.stepResult'];
 
@@ -16,6 +19,8 @@ export default function FormPage() {
   // 排盤途中切走或頁面被重新載入，回來時接著等結果
   const resume = useResumeCalculation();
   const { locale, t } = useLocale();
+  // 訪客體驗：生辰寫死成範例命盤的資料，按送出後跑一段 Loading 再進範例命盤的結果頁
+  const demoForm = useDemoForm();
   const rawError =
     mutation.error instanceof Error && !(mutation.error instanceof CalcJobAbortedError)
       ? mutation.error.message
@@ -98,11 +103,19 @@ export default function FormPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.6, ease: [0.23, 1, 0.32, 1] as [number, number, number, number] }}
         >
-          <BirthForm
-            onSubmit={(form) => mutation.mutate(form)}
-            isPending={mutation.isPending || resume.resuming}
-            apiError={rawError ? localizeError(rawError, locale) : undefined}
-          />
+          {demoForm.active ? (
+            demoForm.running ? (
+              <Loading stepMs={DEMO_STEP_MS} />
+            ) : (
+              <BirthForm onSubmit={demoForm.start} locked={demoForm.birth} />
+            )
+          ) : (
+            <BirthForm
+              onSubmit={(form) => mutation.mutate(form)}
+              isPending={mutation.isPending || resume.resuming}
+              apiError={rawError ? localizeError(rawError, locale) : undefined}
+            />
+          )}
         </motion.div>
       </div>
     </div>
