@@ -137,17 +137,45 @@ export function ResultDisplay({ reading: sourceReading, onUpdate: onSourceUpdate
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // 鍵盤左右鍵也走同一個安全的移動（stepCarousel 定義在下面，用 ref 拿最新的）
+  const stepCarouselRef = useRef<((dir: 1 | -1) => void) | null>(null);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (['INPUT', 'TEXTAREA'].includes((document.activeElement?.tagName ?? ''))) return;
-      if (event.key === 'ArrowRight') setTrackIndex((prevIndex) => prevIndex + 1);
-      if (event.key === 'ArrowLeft') setTrackIndex((prevIndex) => prevIndex - 1);
+      if (event.key === 'ArrowRight') stepCarouselRef.current?.(1);
+      if (event.key === 'ArrowLeft') stepCarouselRef.current?.(-1);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
   const spring = () => setTransitionConfig({ type: 'spring', stiffness: 260, damping: 26 });
+
+  // 輪播左右各多放一張複本（3 1 2 3 1）做成無限循環：滑到複本後，動畫結束再瞬間跳回對應的真卡片。
+  // 動畫還沒播完就又點（或按鍵盤、拖曳）時，位置會跑到複本外面、整片空白；
+  // 所以每次移動前先把位置拉回真卡片（1–3），再往左右走一格，永遠停在有卡片的位置
+  const trackRef = useRef(trackIndex);
+  trackRef.current = trackIndex;
+  const stepCarousel = (dir: 1 | -1) => {
+    const current = trackRef.current;
+    const real = ((((current - 1) % 3) + 3) % 3) + 1;
+    if (real === current) {
+      spring();
+      setTrackIndex(current + dir);
+      return;
+    }
+    setTransitionConfig({ duration: 0 });
+    setTrackIndex(real);
+    trackRef.current = real;
+    // 等瞬間歸位畫好之後，再用彈簧動畫往下一張
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      spring();
+      setTrackIndex(real + dir);
+    }));
+  };
+  useEffect(() => {
+    stepCarouselRef.current = stepCarousel;
+  });
 
   const handleRecalculate = async () => {
     setRecalculating(true);
@@ -189,7 +217,7 @@ export function ResultDisplay({ reading: sourceReading, onUpdate: onSourceUpdate
       {/* Desktop: horizontal carousel */}
       <div className="hidden md:block relative">
         <button
-          onClick={() => { spring(); setTrackIndex((prevIndex) => prevIndex - 1); }}
+          onClick={() => stepCarousel(-1)}
           className="absolute top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full border border-[#EAE5DF] bg-white flex items-center justify-center text-[#4A4A4A] hover:bg-[#FAF7F4] active:scale-95 transition-all shadow-sm"
           style={{ left: arrowInset }}
         >
@@ -205,15 +233,15 @@ export function ResultDisplay({ reading: sourceReading, onUpdate: onSourceUpdate
             dragElastic={0.4}
             onDragStart={spring}
             onDragEnd={(_, info) => {
-              spring();
-              if (info.offset.x < -70) setTrackIndex((prevIndex) => prevIndex + 1);
-              else if (info.offset.x > 70) setTrackIndex((prevIndex) => prevIndex - 1);
+              if (info.offset.x < -70) stepCarousel(1);
+              else if (info.offset.x > 70) stepCarousel(-1);
+              else spring();
             }}
             animate={{ x: offset }}
             transition={transitionConfig}
             onAnimationComplete={() => {
-              if (trackIndex === 0) { setTransitionConfig({ duration: 0 }); setTrackIndex(3); }
-              else if (trackIndex === 4) { setTransitionConfig({ duration: 0 }); setTrackIndex(1); }
+              if (trackIndex <= 0) { setTransitionConfig({ duration: 0 }); setTrackIndex(3); }
+              else if (trackIndex >= 4) { setTransitionConfig({ duration: 0 }); setTrackIndex(1); }
             }}
             className="flex items-stretch cursor-grab active:cursor-grabbing"
           >
@@ -236,7 +264,7 @@ export function ResultDisplay({ reading: sourceReading, onUpdate: onSourceUpdate
         </div>
 
         <button
-          onClick={() => { spring(); setTrackIndex((prevIndex) => prevIndex + 1); }}
+          onClick={() => stepCarousel(1)}
           className="absolute top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full border border-[#EAE5DF] bg-white flex items-center justify-center text-[#4A4A4A] hover:bg-[#FAF7F4] active:scale-95 transition-all shadow-sm"
           style={{ right: arrowInset }}
         >
