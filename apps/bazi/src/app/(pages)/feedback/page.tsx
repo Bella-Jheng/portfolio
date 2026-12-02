@@ -61,7 +61,6 @@ const UPDATE_GROUPS = [
     emoji: '🔒',
     title: '安全與隱私',
     items: [
-      { date: '12/02', text: '送給 AI 解析時不再包含你的姓名，只用生辰和命盤' },
       { date: '12/02', text: 'AI 追問輸入框加上提醒：請勿輸入密碼、電話、地址、身分證等敏感資訊' },
       { date: '11/10', text: '登入超過 7 天會自動登出，保護你的命盤資料' },
       { date: '11/02', text: '排盤、提問與完整分析都需要登入，且只有命盤本人能操作' },
@@ -107,7 +106,6 @@ const UPDATE_GROUPS_EN = [
     emoji: '🔒',
     title: 'Security & privacy',
     items: [
-      { date: '12/02', text: 'Your name is no longer sent to the AI — only your birth details and chart' },
       { date: '12/02', text: 'The Ask the AI box now reminds you not to enter passwords, phone numbers, addresses or ID numbers' },
       { date: '11/10', text: 'You are signed out automatically after 7 days to protect your chart' },
       { date: '11/02', text: 'Building charts, asking questions and full analysis require sign-in, and only the owner can use them' },
