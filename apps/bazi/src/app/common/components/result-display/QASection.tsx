@@ -239,9 +239,16 @@ export function QASection({ reading, theme, onUpdate }: QASectionProps) {
         ) : limitReached ? (
           <p className="text-[#6B6159] text-sm text-center py-2">{t('qa.limitReached')}</p>
         ) : (
+          <>
+          {/* 問題會送給 AI：提醒不要打個人敏感資料 */}
+          <p id="qa-privacy-hint" className="mb-2 flex items-start gap-1.5 text-xs leading-relaxed text-[#7A7068]">
+            <span aria-hidden>🔒</span>
+            {t('qa.privacyHint')}
+          </p>
           <form onSubmit={handleAskQuestion} className="flex gap-2">
             <input
               type="text"
+              aria-describedby="qa-privacy-hint"
               value={question}
               onChange={(event) => setQuestion(event.target.value)}
               placeholder={t('qa.placeholder')}
@@ -258,6 +265,7 @@ export function QASection({ reading, theme, onUpdate }: QASectionProps) {
               ) : t('qa.ask')}
             </button>
           </form>
+          </>
         )}
         {askError && <p className="text-red-500 text-sm mt-2">{askError}</p>}
       </div>
