@@ -32,15 +32,11 @@ export const LEARN_CATEGORIES: Record<LearnCategory, Record<Locale, string>> = {
   yearly: { zh: '流年運勢', en: 'Yearly luck' },
 };
 
-/** 封面配色：依文章主題對應五行的顏色 */
-export type CoverTone = 'wood' | 'fire' | 'earth' | 'metal' | 'water';
 
 export interface LearnArticle {
   slug: string;
   emoji: string;
   category: LearnCategory;
-  /** 封面上的大字和配色 */
-  cover: { char: string; tone: CoverTone };
   /** 發布日 */
   published: string;
   /** 最後更新日（sitemap、結構化資料用） */
@@ -53,7 +49,6 @@ export const LEARN_ARTICLES: LearnArticle[] = [
   {
     slug: 'strong-weak-day-master',
     category: 'structure',
-    cover: { char: '強', tone: 'metal' },
     published: '2026-12-02',
     emoji: '⚖️',
     updated: '2026-12-02',
@@ -227,7 +222,6 @@ export const LEARN_ARTICLES: LearnArticle[] = [
   {
     slug: 'day-master',
     category: 'basics',
-    cover: { char: '日', tone: 'fire' },
     published: '2026-12-02',
     emoji: '🌱',
     updated: '2026-12-02',
@@ -345,7 +339,6 @@ export const LEARN_ARTICLES: LearnArticle[] = [
   {
     slug: 'ten-gods',
     category: 'tenGods',
-    cover: { char: '神', tone: 'water' },
     published: '2026-12-02',
     emoji: '🧭',
     updated: '2026-12-02',
@@ -465,7 +458,6 @@ export const LEARN_ARTICLES: LearnArticle[] = [
   {
     slug: 'five-elements',
     category: 'basics',
-    cover: { char: '五', tone: 'wood' },
     published: '2026-12-02',
     emoji: '🔥',
     updated: '2026-12-02',
@@ -572,7 +564,6 @@ export const LEARN_ARTICLES: LearnArticle[] = [
   {
     slug: '2027-fortune',
     category: 'yearly',
-    cover: { char: '未', tone: 'earth' },
     published: '2026-12-02',
     emoji: '🐑',
     updated: '2026-12-02',

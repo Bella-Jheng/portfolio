@@ -4,9 +4,8 @@ import { DemoLink } from '../../../common/components/demo/DemoLink';
 import { getRequestLocale } from '../../../lib/i18n/server-locale';
 import { translate } from '../../../lib/i18n/messages';
 import { findLearnArticle, LEARN_ARTICLES, type LearnSection } from '../../../lib/seo/learn-articles';
-import { ArticleCover } from '../../../common/components/learn/ArticleCover';
 import { ArticleMeta } from '../../../common/components/learn/ArticleMeta';
-import { PostCard } from '../../../common/components/learn/LearnBlogList';
+import { PostCard } from '../../../common/components/learn/PostCard';
 import { absoluteUrl, jsonLd, SITE_NAME } from '../../../lib/seo/site';
 
 type Params = { params: Promise<{ slug: string }> };
@@ -169,18 +168,11 @@ export default async function LearnArticlePage({ params }: Params) {
           <DemoLink href="/learn" className="hover:text-[#2D2420]">{t('learn.label')}</DemoLink>
         </nav>
 
-        <ArticleCover
-          char={article.cover.char}
-          tone={article.cover.tone}
-          emoji={article.emoji}
-          size="lg"
-          className="mt-5 -mx-5 md:mx-0 md:rounded-3xl"
-        />
-
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_220px] lg:gap-14">
           <article className="max-w-[720px]">
-            <header className="mt-6 md:mt-8">
-              <ArticleMeta article={article} locale={locale} />
+            <header className="mt-5 md:mt-6">
+              <span className="text-4xl" aria-hidden>{article.emoji}</span>
+              <ArticleMeta className="mt-4" article={article} locale={locale} />
               <h1 className="mt-3 text-[1.625rem] md:text-[2.125rem] font-medium leading-snug text-[#2D2420]">{content.h1}</h1>
               {article.updated !== article.published && (
                 <p className="mt-2 text-xs text-[#8A7F76]">{t('learn.updated', { date: article.updated })}</p>
@@ -191,7 +183,9 @@ export default async function LearnArticlePage({ params }: Params) {
             <details className="group mt-6 rounded-2xl border border-[#EFE6D2] bg-white/70 px-4 lg:hidden">
               <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-sm font-medium text-[#2D2420] [&::-webkit-details-marker]:hidden">
                 {t('learn.toc')}
-                <span aria-hidden className="text-[#B9985A] transition-transform group-open:rotate-180">⌄</span>
+                <svg aria-hidden className="h-5 w-5 text-[#B9985A] transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
+                </svg>
               </summary>
               <div className="pb-4">{toc}</div>
             </details>

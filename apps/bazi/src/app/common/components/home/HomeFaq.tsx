@@ -49,12 +49,16 @@ export function HomeFaq() {
             <details key={item.q} className="group py-1">
               <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-base font-medium text-[#2D2420] [&::-webkit-details-marker]:hidden">
                 {item.q}
-                <span
+                <svg
                   aria-hidden
-                  className="shrink-0 text-xl leading-none text-[#B9985A] transition-transform duration-200 group-open:rotate-45"
+                  className="h-5 w-5 shrink-0 text-[#B9985A] transition-transform duration-200 group-open:rotate-180"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  viewBox="0 0 24 24"
                 >
-                  +
-                </span>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
+                </svg>
               </summary>
               <p className="pb-5 pr-8 text-sm leading-relaxed text-[#6B5D57]">{item.a}</p>
             </details>
