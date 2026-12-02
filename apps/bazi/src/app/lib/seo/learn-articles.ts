@@ -5,6 +5,8 @@ import type { Locale } from '../i18n/locale';
 
 export interface LearnSection {
   heading: string;
+  /** 段落裡要畫的圖（放在標題下面） */
+  figure?: 'fiveElementsCycle';
   paragraphs?: string[];
   list?: string[];
   table?: { head: string[]; rows: string[][] };
@@ -476,6 +478,7 @@ export const LEARN_ARTICLES: LearnArticle[] = [
         sections: [
           {
             heading: '五行相生、相剋',
+            figure: 'fiveElementsCycle',
             list: [
               '相生：木生火、火生土、土生金、金生水、水生木。像木頭可以燒成火、火燒完變成灰土。',
               '相剋：木剋土、土剋水、水剋火、火剋金、金剋木。像樹根穿透土壤、水可以澆熄火。',
@@ -524,6 +527,7 @@ export const LEARN_ARTICLES: LearnArticle[] = [
         sections: [
           {
             heading: 'Generating and controlling cycles',
+            figure: 'fiveElementsCycle',
             list: [
               'Generating: Wood → Fire → Earth → Metal → Water → Wood. Wood fuels fire; fire leaves ash, which becomes earth.',
               'Controlling: Wood controls Earth, Earth controls Water, Water controls Fire, Fire controls Metal, Metal controls Wood.',

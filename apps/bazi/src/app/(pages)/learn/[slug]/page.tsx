@@ -6,6 +6,8 @@ import { translate } from '../../../lib/i18n/messages';
 import { findLearnArticle, LEARN_ARTICLES, type LearnSection } from '../../../lib/seo/learn-articles';
 import { ArticleMeta } from '../../../common/components/learn/ArticleMeta';
 import { PostCard } from '../../../common/components/learn/PostCard';
+import { FiveElementsDiagram } from '../../../common/components/learn/FiveElementsDiagram';
+import type { Locale } from '../../../lib/i18n/locale';
 import { absoluteUrl, jsonLd, SITE_NAME } from '../../../lib/seo/site';
 
 type Params = { params: Promise<{ slug: string }> };
@@ -37,10 +39,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-function Section({ section, id }: { section: LearnSection; id: string }) {
+function Section({ section, id, locale }: { section: LearnSection; id: string; locale: Locale }) {
+  // 手機卡片：每格內容都很短（例如五行對應表的「春」「東」）就兩欄並排，不然一張卡會拉得很長；
+  // 內容長的（例如「2027 的重點」）維持一行一個，才不會擠
+  const compactCards = !!section.table && section.table.rows.every((row) => row.slice(1).every((cell) => cell.length <= 12));
   return (
     <section id={id} className="mt-10 scroll-mt-6">
       <h2 className="text-xl md:text-2xl font-medium text-[#2D2420]">{section.heading}</h2>
+      {section.figure === 'fiveElementsCycle' && <FiveElementsDiagram locale={locale} />}
       {section.paragraphs?.map((paragraph) => (
         <p key={paragraph} className="mt-4 text-[15px] md:text-base leading-[1.9] text-[#4A403B]">{paragraph}</p>
       ))}
@@ -61,7 +67,7 @@ function Section({ section, id }: { section: LearnSection; id: string }) {
             {section.table.rows.map((row) => (
               <li key={row.join('|')} className="rounded-2xl border border-[#EFE6D2] bg-white/80 px-4 py-3.5">
                 <p className="text-[15px] font-medium text-[#2D2420]">{row[0]}</p>
-                <dl className="mt-2 space-y-2.5 text-sm leading-relaxed">
+                <dl className={`mt-2 text-sm leading-relaxed ${compactCards ? 'grid grid-cols-2 gap-x-4 gap-y-2.5 [&>div:last-child:nth-child(odd)]:col-span-2' : 'space-y-2.5'}`}>
                   {row.slice(1).map((cell, idx) => (
                     <div key={idx}>
                       <dt className="text-xs text-[#8A7F76]">{section.table?.head[idx + 1]}</dt>
@@ -195,7 +201,7 @@ export default async function LearnArticlePage({ params }: Params) {
             ))}
 
             {content.sections.map((section, idx) => (
-              <Section key={section.heading} section={section} id={sectionId(idx)} />
+              <Section key={section.heading} section={section} id={sectionId(idx)} locale={locale} />
             ))}
 
             <aside className="mt-14 rounded-3xl bg-[#2D2420] px-6 py-8 md:px-10 text-center text-[#FFFDF5]">
