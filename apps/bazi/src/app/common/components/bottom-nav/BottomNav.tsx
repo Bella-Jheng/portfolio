@@ -22,10 +22,11 @@ export function BottomNav() {
   return (
     <nav
       aria-label={t('nav.aria')}
-      className="lg:hidden fixed inset-x-0 bottom-[max(env(safe-area-inset-bottom),12px)] z-40 mx-auto grid h-16 w-[calc(100%-24px)] max-w-[420px] grid-cols-3 gap-1 rounded-[32px] border border-[#EAE5DF] bg-white/95 p-1.5 shadow-[0_6px_24px_rgba(45,36,32,.16)] backdrop-blur-md"
+      className="lg:hidden fixed inset-x-0 bottom-[max(env(safe-area-inset-bottom),12px)] z-40 mx-auto grid h-16 w-[calc(100%-24px)] max-w-[440px] grid-cols-4 gap-1 rounded-[32px] border border-[#EAE5DF] bg-white/95 p-1.5 shadow-[0_6px_24px_rgba(45,36,32,.16)] backdrop-blur-md"
     >
       <NavItem href={chartHref} active={onChart} label={t('nav.chart')} icon={<ChartIcon />} />
       <NavItem href={href('/feedback')} active={pathname === '/feedback'} label={t('nav.feedback')} icon={<WishIcon />} />
+      <NavItem href={href('/learn')} active={pathname === '/learn' || pathname.startsWith('/learn/')} label={t('nav.learn')} icon={<LearnIcon />} />
       <NavItem href={href('/me')} active={pathname === '/me'} label={t('nav.me')} icon={<MeIcon />} />
     </nav>
   );
@@ -77,6 +78,16 @@ function ChartIcon() {
     <svg {...iconProps}>
       <path d="M5 10.5 6 4l4.5 3.2a8 8 0 0 1 3 0L18 4l1 6.5c.7 1.2 1 2.4 1 3.5 0 3.9-3.6 6-8 6s-8-2.1-8-6c0-1.1.3-2.3 1-3.5Z" />
       <path d="M9.5 13h.01M14.5 13h.01" strokeWidth={2.6} />
+    </svg>
+  );
+}
+
+// 知識：翻開的書
+function LearnIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M12 6.5C10.3 5.2 8 4.5 4 4.5v13c4 0 6.3.7 8 2 1.7-1.3 4-2 8-2v-13c-4 0-6.3.7-8 2Z" />
+      <path d="M12 6.5v13" />
     </svg>
   );
 }

@@ -56,6 +56,9 @@ export function MobileCardCarousel({ reading, theme }: MobileCardCarouselProps) 
         <CardSlide reading={reading} theme={theme} mobile />
       </div>
 
+      {/* 命主特質速覽：放在天生卡下面、基本排盤／大運流年上面，先看得懂的白話 */}
+      <PersonalitySummaryCard reading={reading} theme={theme} />
+
       {/* 基本排盤 / 大運分析：使用者通常看不懂，收成小 swiper */}
       <div>
         <div ref={containerRef} className="relative w-full overflow-hidden">
@@ -102,8 +105,6 @@ export function MobileCardCarousel({ reading, theme }: MobileCardCarouselProps) 
         </div>
       </div>
 
-      {/* 命主特質速覽：固定在下方 */}
-      <PersonalitySummaryCard reading={reading} theme={theme} />
     </div>
   );
 }
