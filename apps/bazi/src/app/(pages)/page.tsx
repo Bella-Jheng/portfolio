@@ -7,6 +7,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../lib/auth-context';
 import { useModalStore } from '../lib/modal-store';
 import styles from './page.module.scss';
+import { HomeFaq } from '../common/components/home/HomeFaq';
+import { HomeLearnLinks } from '../common/components/home/HomeLearnLinks';
 import { useLocale } from '../lib/i18n/locale-context';
 import { HOME_CONTENT } from '../lib/i18n/content';
 import { isDemoEntry } from '../lib/demo/demo-config';
@@ -81,12 +83,15 @@ export default function LandingPage() {
 
         {/* Site tagline — centered on mobile, top-left on desktop */}
         <div className="absolute top-[12%] md:top-6 left-0 right-0 md:left-8 md:right-auto z-20 select-none text-center md:text-left">
-          <p className="text-xl md:text-sm font-medium text-[#2D2420] tracking-wide leading-snug">
-            {t('home.welcome')}
-          </p>
-          <p className="text-xs text-[#999] tracking-wide mt-0.5">
-            {t('home.by')}
-          </p>
+          {/* 整頁唯一的 H1（含「八字」關鍵字）；下面手機、桌機的大字標題是視覺用，用一般文字 */}
+          <h1>
+            <span className="block text-xl md:text-sm font-medium text-[#2D2420] tracking-wide leading-snug">
+              {t('home.welcome')}
+            </span>
+            <span className="block text-xs text-[#999] tracking-wide mt-0.5">
+              {t('home.by')}
+            </span>
+          </h1>
         </div>
 
         {/* Sparkling stars */}
@@ -158,19 +163,19 @@ export default function LandingPage() {
 
         {/* Desktop: single-line oversized title at bottom */}
         <div className="hidden md:block absolute bottom-0 left-0 z-20 overflow-hidden pointer-events-none w-full">
-          <motion.h1
+          <motion.p
             initial={{ opacity: 0, y: 48 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.12, duration: 1, ease: [0.23, 1, 0.32, 1] }}
             className={`${locale === 'en' ? 'text-[10vw]' : 'text-[13vw]'} font-normal leading-none tracking-tight text-[#1A1A1A] whitespace-nowrap pl-3`}
           >
             {t('home.desktopTitle')}
-          </motion.h1>
+          </motion.p>
         </div>
 
         {/* Mobile: two-line title */}
         <div className="md:hidden absolute bottom-[15%] left-0 z-20 w-full flex flex-col items-center">
-          <motion.h1
+          <motion.p
             initial={{ opacity: 0, y: 48 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.12, duration: 1, ease: [0.23, 1, 0.32, 1] }}
@@ -178,7 +183,7 @@ export default function LandingPage() {
           >
             <span className="block">{t('home.titleLine1')}</span>
             <span className="block">{t('home.titleLine2')}</span>
-          </motion.h1>
+          </motion.p>
         </div>
       </div>
 
@@ -269,6 +274,10 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      {/* 八字小知識 + 常見問題（SEO：長尾關鍵字入口、FAQ 結構化資料） */}
+      <HomeLearnLinks />
+      <HomeFaq />
 
       {/* Closing CTA */}
       <section className="bg-white px-6 md:px-8 py-16 md:py-24 text-center">
