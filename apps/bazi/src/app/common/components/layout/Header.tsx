@@ -10,7 +10,7 @@ import { useChartNav } from '../bottom-nav/BottomNav';
 
 /**
  * 頂部：Logo 和中英切換。手機和平板直向用底部懸浮導覽（BottomNav）；
- * 桌機（lg 以上）底部導覽會蓋住內容，改在這裡顯示文字導覽：排盤 / 許願池 / 我的
+ * 桌機（lg 以上）底部導覽會蓋住內容，改在這裡顯示文字導覽：排盤 / 許願池 / 知識 / 我的
  */
 export function Header() {
   const { locale, t } = useLocale();
@@ -22,6 +22,7 @@ export function Header() {
   const links = [
     { href: chartHref, label: t('nav.chart'), active: onChart },
     { href: href('/feedback'), label: t('nav.feedback'), active: pathname === '/feedback' },
+    { href: href('/learn'), label: t('nav.learn'), active: pathname === '/learn' || pathname.startsWith('/learn/') },
     { href: href('/me'), label: t('nav.me'), active: pathname === '/me' },
   ];
 
