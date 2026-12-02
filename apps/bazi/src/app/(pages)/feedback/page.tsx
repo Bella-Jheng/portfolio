@@ -1,8 +1,13 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
+import { FeedbackWidget } from '../../common/components/feedback/FeedbackWidget';
+import { GoogleLoginButton } from '../../common/components/google-login-button/GoogleLoginButton';
+import { localizeError } from '../../lib/i18n/messages';
 import { useAuth } from '../../lib/auth-context';
 import {
+  useAddFeedback,
   useAddFeedbackComment,
   useDeleteFeedbackComment,
   useEditFeedbackComment,
@@ -121,6 +126,76 @@ function RecentUpdates() {
         ))}
       </div>
     </details>
+  );
+}
+
+/** 許願表單：直接在許願池頁投願望，送出後列表馬上更新 */
+function WishForm() {
+  const { user } = useAuth();
+  const { locale, t } = useLocale();
+  const [message, setMessage] = useState('');
+  const [done, setDone] = useState(false);
+  const { mutate, isPending, error, reset } = useAddFeedback();
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!message.trim()) return;
+    mutate(message.trim(), {
+      onSuccess: () => {
+        setMessage('');
+        setDone(true);
+      },
+    });
+  };
+
+  return (
+    <section className="mb-8 rounded-2xl border border-[#EAE5DF] bg-white p-5 shadow-sm md:p-6" aria-labelledby="wish-form-title">
+      <div className="flex items-center gap-2">
+        <Image src="/cats/bazi-cat-default.webp" alt="" width={28} height={28} />
+        <h2 id="wish-form-title" className="text-base font-bold tracking-wide text-[#4A4A4A]">{t('wish.formTitle')}</h2>
+      </div>
+      <p className="mt-2 text-sm leading-relaxed text-[#6B6159]">{t('wish.intro')}</p>
+
+      {!user ? (
+        <div className="mt-4 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+          <p className="text-sm text-[#6B6159]">{t('wish.login')}</p>
+          <GoogleLoginButton variant="dark" className="px-6 py-2.5 font-medium" />
+        </div>
+      ) : done ? (
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-[#FFF8E6] px-4 py-3">
+          <span className="text-xl" aria-hidden>🌟</span>
+          <p className="flex-1 text-sm text-[#6B6159]">{t('wish.thanks')}</p>
+          <button type="button" onClick={() => { setDone(false); reset(); }} className="min-h-10 text-sm font-medium text-[#8A6A1F] underline underline-offset-4">
+            {t('wish.nudge')}
+          </button>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+          <textarea
+            value={message}
+            onChange={(event) => setMessage(event.target.value)}
+            rows={3}
+            aria-label={t('wish.formTitle')}
+            aria-describedby="wish-public-note"
+            placeholder={t('wish.placeholder')}
+            className="w-full resize-none rounded-xl border border-[#EAE5DF] bg-[#FAF7F4] px-4 py-3 text-sm text-[#4A4A4A] placeholder:text-[#9A9088] focus:border-[#4A4A4A]/40 focus:outline-none"
+          />
+          <p id="wish-public-note" className="text-xs leading-relaxed text-[#8A7F76]">{t('wish.publicNote')}</p>
+          {error && (
+            <p className="text-xs text-[#E87878]">
+              {error instanceof Error ? localizeError(error.message, locale) : t('wish.failed')}
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={isPending || !message.trim()}
+            className="min-h-11 w-full rounded-full bg-[#4A4A4A] px-8 text-sm font-bold text-white transition-all hover:bg-[#2D2420] disabled:opacity-40 sm:w-auto"
+          >
+            {isPending ? t('wish.submitting') : t('wish.submit')}
+          </button>
+        </form>
+      )}
+    </section>
   );
 }
 
@@ -258,6 +333,8 @@ export default function FeedbackPage() {
         <p className="text-bz-muted text-sm">{t('wish.pageSubtitle')}</p>
       </div>
 
+      <WishForm />
+
       <RecentUpdates />
 
       {isLoading ? (
@@ -305,6 +382,8 @@ export default function FeedbackPage() {
           ))}
         </div>
       )}
+      {/* 跟結果頁一樣，貓咪浮在旁邊，點了也能許願 */}
+      <FeedbackWidget />
     </div>
   );
 }

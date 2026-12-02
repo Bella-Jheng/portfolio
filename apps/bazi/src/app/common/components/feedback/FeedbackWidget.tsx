@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../../lib/auth-context';
 import { useFetcher } from '../../../lib/use-fetcher';
 import { GoogleLoginButton } from '../google-login-button/GoogleLoginButton';
@@ -20,6 +21,7 @@ export function FeedbackWidget({ autoOpenSignal }: FeedbackWidgetProps) {
   const { locale, t } = useLocale();
   const { user } = useAuth();
   const apiFetch = useFetcher();
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [nudge, setNudge] = useState(false);
   const [message, setMessage] = useState('');
@@ -65,6 +67,8 @@ export function FeedbackWidget({ autoOpenSignal }: FeedbackWidgetProps) {
       });
       setSubmitted(true);
       setMessage('');
+      // 在許願池頁按貓咪許願時，下方列表跟著更新
+      void queryClient.invalidateQueries({ queryKey: ['feedback'] });
     } catch (err) {
       setError(err instanceof Error ? localizeError(err.message, locale) : t('wish.failed'));
     } finally {
@@ -181,6 +185,7 @@ export function FeedbackWidget({ autoOpenSignal }: FeedbackWidgetProps) {
                       placeholder={t('wish.placeholder')}
                       className="w-full bg-transparent border border-[#EAE5DF] rounded-xl px-3 py-2.5 text-sm text-[#4A4A4A] placeholder:text-[#B0A898] focus:outline-none focus:border-[#4A4A4A]/40 resize-none"
                     />
+                    <p className="-mt-2 text-[11px] leading-relaxed text-[#8A7F76]">{t('wish.publicNote')}</p>
                     {error && <p className="text-xs text-[#E87878]">{error}</p>}
                     <button
                       onClick={handleSubmit}
