@@ -7,12 +7,12 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '../lib/auth-context';
 import { useModalStore } from '../lib/modal-store';
 import styles from './page.module.scss';
+import { HomeFaq } from '../common/components/home/HomeFaq';
+import { HomeLearnLinks } from '../common/components/home/HomeLearnLinks';
 import { useLocale } from '../lib/i18n/locale-context';
 import { HOME_CONTENT } from '../lib/i18n/content';
 import { isDemoEntry } from '../lib/demo/demo-config';
 import { useDemoUrl, withDemo } from '../lib/demo/demo-url';
-import { HomeFaq } from '../common/components/home/HomeFaq';
-import { HomeLearnLinks } from '../common/components/home/HomeLearnLinks';
 
 export default function LandingPage() {
   const router = useRouter();
