@@ -108,3 +108,12 @@ html[data-splash='seen'] #bazi-splash { display: none; }
   .bz-splash-blob, .bz-splash-cat, .bz-splash-title { animation: none; }
   .bz-splash-star, .bz-splash-dot { animation: none; opacity: 1; }
 }
+
+/* 桌機結果頁「往下還有完整分析」提示：滑鼠顯示滾輪、觸控顯示箭頭 */
+@keyframes bz-wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(10px); opacity: 0; } 100% { transform: translateY(0); opacity: 0; } }
+.bz-wheel { animation: bz-wheel 1.6s ease-in-out infinite; }
+.bz-hint-mouse { display: none; }
+@media (pointer: fine) {
+  .bz-hint-mouse { display: flex; }
+  .bz-hint-touch { display: none; }
+}

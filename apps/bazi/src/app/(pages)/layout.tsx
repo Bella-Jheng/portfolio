@@ -60,8 +60,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Header />
           <main>{children}</main>
           <Footer />
-          {/* 底部懸浮導覽的高度，避免蓋住頁尾 */}
-          <div aria-hidden className="h-24" />
+          {/* 底部懸浮導覽的高度，避免蓋住頁尾（桌機沒有底部導覽） */}
+          <div aria-hidden className="h-24 lg:hidden" />
           <BottomNav />
           <Modal />
           <DemoBadge />

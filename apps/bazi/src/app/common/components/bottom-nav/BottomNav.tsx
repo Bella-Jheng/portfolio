@@ -13,25 +13,32 @@ import { useDemoUrl, withDemo } from '../../../lib/demo/demo-url';
  */
 export function BottomNav() {
   const pathname = usePathname();
-  const { user, isAdmin, readingId } = useAuth();
   const { t } = useLocale();
   const demo = useDemoUrl();
   const href = (path: string) => withDemo(path, demo);
 
-  // 「我的命盤」：有命盤就直接到結果頁，還沒有就回首頁開始測算（管理員一律回首頁）
-  const chartHref = href(user && readingId && !isAdmin ? `/result/${readingId}` : '/');
-  const onChart = pathname === '/' || pathname === '/form' || pathname.startsWith('/result/');
+  const { chartHref, onChart } = useChartNav(href);
 
   return (
     <nav
       aria-label={t('nav.aria')}
-      className="fixed inset-x-0 bottom-[max(env(safe-area-inset-bottom),12px)] z-40 mx-auto grid h-16 w-[calc(100%-24px)] max-w-[420px] grid-cols-3 gap-1 rounded-[32px] border border-[#EAE5DF] bg-white/95 p-1.5 shadow-[0_6px_24px_rgba(45,36,32,.16)] backdrop-blur-md"
+      className="lg:hidden fixed inset-x-0 bottom-[max(env(safe-area-inset-bottom),12px)] z-40 mx-auto grid h-16 w-[calc(100%-24px)] max-w-[420px] grid-cols-3 gap-1 rounded-[32px] border border-[#EAE5DF] bg-white/95 p-1.5 shadow-[0_6px_24px_rgba(45,36,32,.16)] backdrop-blur-md"
     >
       <NavItem href={chartHref} active={onChart} label={t('nav.chart')} icon={<ChartIcon />} />
       <NavItem href={href('/feedback')} active={pathname === '/feedback'} label={t('nav.feedback')} icon={<WishIcon />} />
       <NavItem href={href('/me')} active={pathname === '/me'} label={t('nav.me')} icon={<MeIcon />} />
     </nav>
   );
+}
+
+/** 「排盤」連結：有命盤就直接到結果頁，還沒有就回首頁開始測算（管理員一律回首頁）。底部導覽和桌機 header 共用 */
+export function useChartNav(href: (path: string) => string) {
+  const pathname = usePathname();
+  const { user, isAdmin, readingId } = useAuth();
+  return {
+    chartHref: href(user && readingId && !isAdmin ? `/result/${readingId}` : '/'),
+    onChart: pathname === '/' || pathname === '/form' || pathname.startsWith('/result/'),
+  };
 }
 
 function NavItem({ href, active, label, icon }: { href: string; active: boolean; label: string; icon: ReactNode }) {
