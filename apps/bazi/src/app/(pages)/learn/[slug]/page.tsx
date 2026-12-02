@@ -40,9 +40,6 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 }
 
 function Section({ section, id, locale }: { section: LearnSection; id: string; locale: Locale }) {
-  // 手機卡片：每格內容都很短（例如五行對應表的「春」「東」）就兩欄並排，不然一張卡會拉得很長；
-  // 內容長的（例如「2027 的重點」）維持一行一個，才不會擠
-  const compactCards = !!section.table && section.table.rows.every((row) => row.slice(1).every((cell) => cell.length <= 12));
   return (
     <section id={id} className="mt-10 scroll-mt-6">
       <h2 className="text-xl md:text-2xl font-medium text-[#2D2420]">{section.heading}</h2>
@@ -61,39 +58,38 @@ function Section({ section, id, locale }: { section: LearnSection; id: string; l
         </ul>
       )}
       {section.table && (
-        <>
-          {/* 手機：每一列變成一張卡片，不用左右滑也看得到每一欄 */}
-          <ul className="mt-5 space-y-3 sm:hidden">
-            {section.table.rows.map((row) => (
-              <li key={row.join('|')} className="rounded-2xl border border-[#EFE6D2] bg-white/80 px-4 py-3.5">
-                <p className="text-[15px] font-medium text-[#2D2420]">{row[0]}</p>
-                <dl className={`mt-2 text-sm leading-relaxed ${compactCards ? 'grid grid-cols-2 gap-x-4 gap-y-2.5 [&>div:last-child:nth-child(odd)]:col-span-2' : 'space-y-2.5'}`}>
-                  {row.slice(1).map((cell, idx) => (
-                    <div key={idx}>
-                      <dt className="text-xs text-[#8A7F76]">{section.table?.head[idx + 1]}</dt>
-                      <dd className="mt-0.5 text-[#4A403B]">{cell}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </li>
-            ))}
-          </ul>
-        <div className="mt-5 hidden sm:block">
-          <table className="w-full border-collapse text-left text-sm">
+        // 手機、桌機共用同一張表格。手機上字小一號、間距縮小、欄位標題可以換行，盡量整張放進畫面；
+        // 真的放不下（例如英文長句）就在框裡左右滑，第一欄固定不動。sm 以上維持原本的桌機樣式
+        <div className="mt-5 overflow-x-auto rounded-xl border border-[#EFE6D2] bg-white/80 sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-transparent">
+          <table className="w-full border-collapse text-left text-[13px] sm:text-sm [&_td:first-child]:pl-3 [&_th:first-child]:pl-3 sm:[&_td:first-child]:pl-3 sm:[&_th:first-child]:pl-3">
             <thead>
-              <tr className="border-b-2 border-[#EAD9B0]">
-                {section.table.head.map((cell) => (
-                  <th key={cell} scope="col" className="whitespace-nowrap px-3 py-2.5 font-medium text-[#2D2420]">{cell}</th>
+              <tr className="border-b-2 border-[#EAD9B0] bg-[#FBF6EC] sm:bg-transparent">
+                {section.table.head.map((cell, idx) => (
+                  <th
+                    key={cell}
+                    scope="col"
+                    className={`px-1.5 py-2 align-bottom font-medium leading-snug text-[#2D2420] sm:whitespace-nowrap sm:px-3 sm:py-2.5 sm:align-middle sm:leading-5 ${
+                      cell.length <= 5 ? 'whitespace-nowrap' : ''
+                    } ${
+                      idx === 0 ? 'sticky left-0 z-10 bg-[#FBF6EC] sm:static sm:bg-transparent' : ''
+                    }`}
+                  >
+                    {cell}
+                  </th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {section.table.rows.map((row) => (
-                <tr key={row.join('|')} className="border-b border-[#EFE6D2] align-top">
+                <tr key={row.join('|')} className="border-b border-[#EFE6D2] align-top last:border-b-0 sm:last:border-b">
                   {row.map((cell, idx) => (
                     <td
                       key={idx}
-                      className={`px-3 py-2.5 leading-relaxed ${idx === 0 ? 'whitespace-nowrap font-medium text-[#2D2420]' : 'text-[#5A504A]'}`}
+                      className={`px-1.5 py-2 leading-relaxed sm:px-3 sm:py-2.5 ${
+                        idx === 0
+                          ? `sticky left-0 bg-white font-medium text-[#2D2420] sm:static sm:whitespace-nowrap sm:bg-transparent ${cell.length <= 5 ? 'whitespace-nowrap' : 'min-w-[4.5rem]'}`
+                          : `min-w-[3rem] text-[#5A504A] ${cell.length <= 5 ? 'whitespace-nowrap' : ''}`
+                      }`}
                     >
                       {cell}
                     </td>
@@ -103,7 +99,6 @@ function Section({ section, id, locale }: { section: LearnSection; id: string; l
             </tbody>
           </table>
         </div>
-        </>
       )}
     </section>
   );
