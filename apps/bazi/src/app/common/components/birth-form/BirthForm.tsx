@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { type Gender, type CalculateRequest, type StrongElementYear } from '../../../types/bazi';
 import { BirthDateInput } from '../birth-date-input/BirthDateInput';
 import { Loading } from '../loading/Loading';
@@ -16,9 +16,11 @@ interface BirthFormProps {
   onSubmit: (form: CalculateRequest) => void;
   isPending?: boolean;
   apiError?: string;
+  /** 訪客體驗：用範例生辰，所有欄位寫死不能改，按送出直接開始（不跳確認視窗） */
+  locked?: CalculateRequest;
 }
 
-export function BirthForm({ onSubmit, isPending = false, apiError }: BirthFormProps) {
+export function BirthForm({ onSubmit, isPending = false, apiError, locked }: BirthFormProps) {
   const [error, setError] = useState('');
   const { show } = useModalStore();
   const { locale, t } = useLocale();
@@ -28,17 +30,24 @@ export function BirthForm({ onSubmit, isPending = false, apiError }: BirthFormPr
     years: StrongElementYear[];
   } | null>(null);
 
-  const [form, setForm] = useState<CalculateRequest>({
-    name: '',
-    gender: undefined,
-    birthYear: 0,
-    birthMonth: 0,
-    birthDay: 0,
-    birthHour: undefined,
-  });
+  const [form, setForm] = useState<CalculateRequest>(
+    locked ?? {
+      name: '',
+      gender: undefined,
+      birthYear: 0,
+      birthMonth: 0,
+      birthDay: 0,
+      birthHour: undefined,
+    },
+  );
+  // 範例命盤載入後才拿到真正的生辰，換上去
+  useEffect(() => {
+    if (locked) setForm(locked);
+  }, [locked]);
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
+    if (locked) { onSubmit(locked); return; }
     if (!form.name?.trim()) { setError(t('form.errName')); return; }
     if (!form.gender) { setError(t('form.errGender')); return; }
     if (!form.birthYear || !form.birthMonth || !form.birthDay) { setError(t('form.errDate')); return; }
@@ -107,6 +116,12 @@ export function BirthForm({ onSubmit, isPending = false, apiError }: BirthFormPr
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      {locked && (
+        <p className="flex items-start gap-2 rounded-xl border border-[#F3DFA2] bg-[#FFF8E1] px-4 py-3 text-xs leading-relaxed text-[#6B5D3A]">
+          <span aria-hidden>🔒</span>
+          {t('form.demoLocked')}
+        </p>
+      )}
       {/* Name & Gender */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div className="space-y-2">
@@ -118,7 +133,8 @@ export function BirthForm({ onSubmit, isPending = false, apiError }: BirthFormPr
             value={form.name}
             onChange={(event) => setForm({ ...form, name: event.target.value })}
             placeholder={t('form.namePlaceholder')}
-            className={inputClass}
+            disabled={!!locked}
+            className={`${inputClass} disabled:cursor-not-allowed disabled:opacity-60`}
           />
         </div>
 
@@ -132,7 +148,8 @@ export function BirthForm({ onSubmit, isPending = false, apiError }: BirthFormPr
                 key={gender}
                 type="button"
                 onClick={() => setForm({ ...form, gender: gender })}
-                className={`flex-1 py-3 rounded-xl border text-sm font-medium transition-all ${
+                disabled={!!locked}
+                className={`disabled:cursor-not-allowed disabled:opacity-60 flex-1 py-3 rounded-xl border text-sm font-medium transition-all ${
                   form.gender === gender
                     ? 'bg-[#4A4A4A] text-white border-[#4A4A4A] shadow-md'
                     : 'border-[#EAE5DF] text-[#636363] hover:border-[#4A4A4A] hover:text-[#4A4A4A] bg-[#FAF7F4]'
@@ -148,6 +165,7 @@ export function BirthForm({ onSubmit, isPending = false, apiError }: BirthFormPr
       {/* Birth Date & Hour */}
       <BirthDateInput
         value={{ year: form.birthYear, month: form.birthMonth, day: form.birthDay, hour: form.birthHour ?? null }}
+        disabled={!!locked}
         onChange={(dateValue) =>
           setForm((prevForm) => ({ ...prevForm, birthYear: dateValue.year, birthMonth: dateValue.month, birthDay: dateValue.day, birthHour: dateValue.hour ?? undefined }))
         }

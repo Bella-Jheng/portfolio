@@ -17,7 +17,7 @@ export default function LandingPage() {
   const router = useRouter();
   const { user, loading, isAdmin, readingId, readingLoading, login, loginAsGuest } =
     useAuth();
-  // Demo 網址（?demo=1）：按「開始測算」直接用匿名帳號進範例命盤，登入後上面的 useEffect 會自動帶到結果頁
+  // Demo 網址（?demo=1）：按「開始測算」用匿名帳號登入，接著帶到表單頁（範例生辰寫死）→ Loading → 範例命盤結果頁
   const [demoStarting, setDemoStarting] = useState(false);
   const { show } = useModalStore();
   const demo = useDemoUrl();
@@ -31,16 +31,19 @@ export default function LandingPage() {
     if (loading || readingLoading) return;
     // 未登入按了開始測算、剛登入完：直接帶到表單（帳號已經有命盤就帶到結果頁）
     if (user && startAfterLogin.current) {
-      // 訪客體驗的範例命盤是登入後才建立，等它出現再帶過去，不要誤帶到表單
+      // 訪客體驗的範例命盤是登入後才建立，等它出現再帶到表單（表單要用它的生辰）
       if (user.isAnonymous && !readingId) return;
       startAfterLogin.current = false;
       consumeHomeEntry();
-      router.push(withDemo(!isAdmin && readingId ? `/result/${readingId}` : '/form', user.isAnonymous));
+      // 訪客體驗一律走完整流程：表單 → Loading → 結果
+      const toResult = !user.isAnonymous && !isAdmin && readingId;
+      router.push(withDemo(toResult ? `/result/${readingId}` : '/form', user.isAnonymous));
       return;
     }
     // 剛打開 App、第一頁是首頁：排過盤的人直接進排盤結果。
     // 之後從 Header「八字命理」回到首頁就停在首頁，不再自動跳走
-    if (!consumeHomeEntry() || !user || isAdmin) return;
+    // 訪客體驗是作品集展示，首頁本身就是要看的，不自動跳走
+    if (!consumeHomeEntry() || !user || isAdmin || user.isAnonymous) return;
     // Demo 模式換頁時要把 ?demo=1 帶著走
     if (readingId) router.replace(withDemo(`/result/${readingId}`, user.isAnonymous));
   }, [user, loading, isAdmin, readingId, readingLoading, router]);
@@ -65,6 +68,11 @@ export default function LandingPage() {
           void login();
         },
       });
+      return;
+    }
+    // 訪客體驗按「開始測算」每次都走表單 → Loading → 結果
+    if (user.isAnonymous) {
+      router.push(withDemo('/form', true));
       return;
     }
     router.push(withDemo(isAdmin || !readingId ? '/form' : `/result/${readingId}`, demo));
@@ -277,7 +285,7 @@ export default function LandingPage() {
           onClick={handleStart}
           className="mt-6 border border-[#2D2420] bg-[#2D2420] text-[#EDEBE4] text-sm tracking-[0.22em] px-8 py-3 cursor-pointer hover:bg-transparent hover:text-[#2D2420] transition-all duration-200"
         >
-          {demoStarting ? t('demo.starting') : t('home.cta')}
+          {demoStarting || (startAfterLogin.current && readingLoading) ? t('demo.starting') : t('home.cta')}
         </button>
       </section>
     </>

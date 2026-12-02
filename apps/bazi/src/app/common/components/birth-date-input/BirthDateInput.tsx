@@ -15,6 +15,8 @@ export type BirthDateValue = {
 interface Props {
   value: BirthDateValue;
   onChange: (value: BirthDateValue) => void;
+  /** 訪客體驗：生辰寫死，不能改 */
+  disabled?: boolean;
 }
 
 const fieldClass =
@@ -43,7 +45,7 @@ function shichenLabelEn(label: string, branch: string): string {
 
 type DateFieldKey = 'year' | 'month' | 'day';
 
-export function BirthDateInput({ value, onChange }: Props) {
+export function BirthDateInput({ value, onChange, disabled = false }: Props) {
   const { locale, t } = useLocale();
   const [draft, setDraft] = useState<Record<DateFieldKey, string>>({
     year: value.year ? String(value.year) : '',
@@ -80,7 +82,8 @@ export function BirthDateInput({ value, onChange }: Props) {
               max={max}
               value={draft[key]}
               onChange={(event) => handleFieldChange(key, event.target.value)}
-              className={fieldClass}
+              disabled={disabled}
+              className={`${fieldClass} disabled:cursor-not-allowed disabled:opacity-60`}
             />
           </label>
         ))}
@@ -95,7 +98,8 @@ export function BirthDateInput({ value, onChange }: Props) {
           onChange={(event) =>
             onChange({ ...value, hour: event.target.value === '' ? null : Number(event.target.value) })
           }
-          className={selectClass}
+          disabled={disabled}
+          className={`${selectClass} disabled:cursor-not-allowed disabled:opacity-60`}
         >
           <option value="">{t('form.hourUnknown')}</option>
           {SHICHEN.map((shichen) => (
