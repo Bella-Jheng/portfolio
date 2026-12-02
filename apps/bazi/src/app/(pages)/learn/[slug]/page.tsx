@@ -191,7 +191,9 @@ export default async function LearnArticlePage({ params }: Params) {
             <details className="group mt-6 rounded-2xl border border-[#EFE6D2] bg-white/70 px-4 lg:hidden">
               <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-sm font-medium text-[#2D2420] [&::-webkit-details-marker]:hidden">
                 {t('learn.toc')}
-                <span aria-hidden className="text-[#B9985A] transition-transform group-open:rotate-180">⌄</span>
+                <svg aria-hidden className="h-5 w-5 text-[#B9985A] transition-transform duration-200 group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
+                </svg>
               </summary>
               <div className="pb-4">{toc}</div>
             </details>
