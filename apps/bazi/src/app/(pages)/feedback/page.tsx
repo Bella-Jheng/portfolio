@@ -31,6 +31,8 @@ const UPDATE_GROUPS = [
     emoji: '✨',
     title: '新功能',
     items: [
+      { date: '12/02', text: '新增「八字小知識」部落格：日主、十神、五行、身強身弱、2027 流年運勢，用白話一篇一篇讀懂八字' },
+      { date: '12/02', text: '許願池頁可以直接許願，貓咪也會在旁邊陪你' },
       { date: '11/23', text: '把命格貓加到主畫面並開啟通知，每月 1 號會收到當月運勢，新功能上線也會提醒你' },
       { date: '11/23', text: '新增開場動畫和新手介紹，第一次來就知道命格貓能做什麼' },
       { date: '11/21', text: '新增訪客體驗：不用登入，就能先看一份範例命盤' },
@@ -43,6 +45,11 @@ const UPDATE_GROUPS = [
     emoji: '🎨',
     title: '體驗優化',
     items: [
+      { date: '12/02', text: '底部導覽新增「知識」；桌機版導覽移到上方，不再擋住內容' },
+      { date: '12/02', text: '桌機結果頁左側新增章節導覽，一眼知道下面還有九大分析和 AI 追問' },
+      { date: '12/02', text: '手機結果頁把「命主特質速覽」移到前面，先看最好懂的白話說明' },
+      { date: '12/02', text: '首頁新增常見問題：不知道時辰能不能算、國曆還是農曆、免費嗎、資料安全嗎' },
+      { date: '12/02', text: '登入後直接帶你去填生日；已經排過盤的話，打開 App 就是你的命盤' },
       { date: '11/23', text: '選單改成底部懸浮導覽列，新增「我的」頁，帳號、語言和通知設定都在這裡' },
       { date: '11/22', text: 'App 圖示換成首頁的橘貓' },
       { date: '11/22', text: '送出生日後，結果頁直接從天生卡開始，不會停在頁面中間' },
@@ -54,6 +61,8 @@ const UPDATE_GROUPS = [
     emoji: '🔒',
     title: '安全與隱私',
     items: [
+      { date: '12/02', text: '送給 AI 解析時不再包含你的姓名，只用生辰和命盤' },
+      { date: '12/02', text: 'AI 追問輸入框加上提醒：請勿輸入密碼、電話、地址、身分證等敏感資訊' },
       { date: '11/10', text: '登入超過 7 天會自動登出，保護你的命盤資料' },
       { date: '11/02', text: '排盤、提問與完整分析都需要登入，且只有命盤本人能操作' },
       { date: '11/02', text: '每日提問次數統一以台灣時間計算' },
@@ -68,6 +77,8 @@ const UPDATE_GROUPS_EN = [
     emoji: '✨',
     title: 'New features',
     items: [
+      { date: '12/02', text: 'New "Bazi basics" blog: the Day Master, Ten Gods, Five Elements, chart strength and the 2027 outlook, in plain language' },
+      { date: '12/02', text: 'Make a wish right on the Wishing Well page — the cat keeps you company there too' },
       { date: '11/23', text: 'Add Bazi Cat to your home screen and turn on notifications to get your monthly outlook on the 1st, plus new-feature alerts' },
       { date: '11/23', text: 'New opening animation and a short intro for first-time visitors' },
       { date: '11/21', text: 'Guest demo: see a sample chart without signing in' },
@@ -80,6 +91,11 @@ const UPDATE_GROUPS_EN = [
     emoji: '🎨',
     title: 'Improvements',
     items: [
+      { date: '12/02', text: 'New "Learn" tab in the bottom bar; on desktop the menu moved to the top so it no longer covers content' },
+      { date: '12/02', text: 'Desktop results now have a section guide on the left, so you can see the 9 readings and Ask the AI below' },
+      { date: '12/02', text: 'On phones, your personality summary now comes first on the results page' },
+      { date: '12/02', text: 'Home page FAQ: unknown birth time, solar or lunar date, pricing and data safety' },
+      { date: '12/02', text: 'After signing in you go straight to the birthday form; if you already have a chart, the app opens on it' },
       { date: '11/23', text: 'The menu is now a floating bar at the bottom, with a new "Me" page for account, language and notifications' },
       { date: '11/22', text: 'The app icon is now the orange cat from the home page' },
       { date: '11/22', text: 'After submitting, the results page opens at your card instead of halfway down' },
@@ -91,6 +107,8 @@ const UPDATE_GROUPS_EN = [
     emoji: '🔒',
     title: 'Security & privacy',
     items: [
+      { date: '12/02', text: 'Your name is no longer sent to the AI — only your birth details and chart' },
+      { date: '12/02', text: 'The Ask the AI box now reminds you not to enter passwords, phone numbers, addresses or ID numbers' },
       { date: '11/10', text: 'You are signed out automatically after 7 days to protect your chart' },
       { date: '11/02', text: 'Building charts, asking questions and full analysis require sign-in, and only the owner can use them' },
       { date: '11/02', text: 'Daily question limits now reset on Taiwan time' },
