@@ -272,6 +272,11 @@ const zh = {
   // 底部導覽 / 開場 / 介紹 / 我的
   'nav.aria': '主要導覽',
   'nav.me': '我的',
+  'result.sectionsAria': '結果頁章節',
+  'result.sectionCard': '天生卡・排盤',
+  'result.sectionTabs': '九大分析',
+  'result.sectionQa': 'AI 追問',
+  'result.scrollHint': '往下還有完整分析',
   'splash.name': '命格貓',
   'slide.monthlyGenerating': '命格貓正在幫你算 {month} 月運勢…',
   'intro.aria': '命格貓介紹',
@@ -571,6 +576,11 @@ const en: Record<MessageKey, string> = {
 
   'nav.aria': 'Main navigation',
   'nav.me': 'Me',
+  'result.sectionsAria': 'Result sections',
+  'result.sectionCard': 'Card & chart',
+  'result.sectionTabs': '9 readings',
+  'result.sectionQa': 'Ask AI',
+  'result.scrollHint': 'Scroll for the full reading',
   'splash.name': 'Bazi Cat',
   'slide.monthlyGenerating': 'Bazi Cat is reading your {monthName} outlook…',
   'intro.aria': 'Welcome to Bazi Cat',

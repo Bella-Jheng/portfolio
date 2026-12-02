@@ -9,6 +9,7 @@ import { CardSlide } from './CardSlide';
 import { BaziTableSlide } from './BaziTableSlide';
 import { MajorFortuneSlide } from './MajorFortuneSlide';
 import { MobileCardCarousel } from './MobileCardCarousel';
+import { ResultScrollGuide, RESULT_SECTION_IDS } from './ResultScrollGuide';
 import { TabSection } from './TabSection';
 import { QASection } from './QASection';
 import { AdminQASection } from './AdminQASection';
@@ -174,6 +175,7 @@ export function ResultDisplay({ reading: sourceReading, onUpdate: onSourceUpdate
 
   return (
     <motion.div
+      id={RESULT_SECTION_IDS.card}
       className="w-full space-y-10 text-[#4A4A4A]"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
@@ -272,22 +274,26 @@ export function ResultDisplay({ reading: sourceReading, onUpdate: onSourceUpdate
       )}
 
       {/* Tab section: all other slides */}
-      <div>
+      {/* 桌機（lg 以上）縮成跟天生卡一樣寬並置中；手機、平板直向維持滿版 */}
+      <div id={RESULT_SECTION_IDS.tabs} className="lg:mx-auto lg:max-w-[760px]">
         <TabSection reading={reading} theme={theme} activeTabIdx={activeTabIdx} onActiveTabChange={handleTabChange} onUpdate={onUpdate} notice={tabPending ? notice : null} />
       </div>
 
-      <QASection reading={reading} theme={theme} onUpdate={onUpdate} />
+      <div id={RESULT_SECTION_IDS.qa}>
+        <QASection reading={reading} theme={theme} onUpdate={onUpdate} />
+      </div>
 
       {isAdmin && (
         <AdminQASection reading={reading} onUpdate={onUpdate} />
       )}
 
       <FeedbackWidget autoOpenSignal={feedbackNudgeSignal} />
+      <ResultScrollGuide />
 
       {showTopBtn && (
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="fixed bottom-28 right-6 z-50 w-11 h-11 rounded-full bg-[#4A4A4A]/80 hover:bg-[#2D2420] text-white shadow-lg backdrop-blur-sm transition-all flex items-center justify-center"
+          className="fixed bottom-28 lg:bottom-6 right-6 z-50 w-11 h-11 rounded-full bg-[#4A4A4A]/80 hover:bg-[#2D2420] text-white shadow-lg backdrop-blur-sm transition-all flex items-center justify-center"
           aria-label={t('result.backToTop')}
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
