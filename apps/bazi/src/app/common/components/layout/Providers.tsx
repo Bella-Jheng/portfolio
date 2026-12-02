@@ -8,6 +8,8 @@ import { registerServiceWorker } from '../../../lib/push-client';
 import { listenForInstallPrompt } from '../../../lib/install-prompt';
 import { LocaleProvider } from '../../../lib/i18n/locale-context';
 import type { Locale } from '../../../lib/i18n/locale';
+// 一啟動就記下第一個網址（「剛進來」的判斷用）
+import '../../../lib/app-entry';
 
 export function Providers({ children, initialLocale }: { children: React.ReactNode; initialLocale: Locale }) {
   const [queryClient] = useState(

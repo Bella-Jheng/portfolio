@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../lib/auth-context';
 import { useModalStore } from '../lib/modal-store';
 import styles from './page.module.scss';
@@ -11,6 +11,7 @@ import { useLocale } from '../lib/i18n/locale-context';
 import { HOME_CONTENT } from '../lib/i18n/content';
 import { isDemoEntry } from '../lib/demo/demo-config';
 import { useDemoUrl, withDemo } from '../lib/demo/demo-url';
+import { consumeHomeEntry } from '../lib/app-entry';
 
 export default function LandingPage() {
   const router = useRouter();
@@ -23,8 +24,23 @@ export default function LandingPage() {
   const { locale, t } = useLocale();
   const { taglines: TAGLINES, steps: STEPS, authorNote: AUTHOR_NOTE, features: FEATURES } = HOME_CONTENT[locale];
 
+  // 按「開始測算」時還沒登入：登入完成後要接著帶去哪裡（排過盤 → 結果頁，沒排過 → 填寫表單）
+  const startAfterLogin = useRef(false);
+
   useEffect(() => {
-    if (loading || readingLoading || !user || isAdmin) return;
+    if (loading || readingLoading) return;
+    // 未登入按了開始測算、剛登入完：直接帶到表單（帳號已經有命盤就帶到結果頁）
+    if (user && startAfterLogin.current) {
+      // 訪客體驗的範例命盤是登入後才建立，等它出現再帶過去，不要誤帶到表單
+      if (user.isAnonymous && !readingId) return;
+      startAfterLogin.current = false;
+      consumeHomeEntry();
+      router.push(withDemo(!isAdmin && readingId ? `/result/${readingId}` : '/form', user.isAnonymous));
+      return;
+    }
+    // 剛打開 App、第一頁是首頁：排過盤的人直接進排盤結果。
+    // 之後從 Header「八字命理」回到首頁就停在首頁，不再自動跳走
+    if (!consumeHomeEntry() || !user || isAdmin) return;
     // Demo 模式換頁時要把 ?demo=1 帶著走
     if (readingId) router.replace(withDemo(`/result/${readingId}`, user.isAnonymous));
   }, [user, loading, isAdmin, readingId, readingLoading, router]);
@@ -32,6 +48,7 @@ export default function LandingPage() {
   const handleStart = () => {
     if (loading || readingLoading || demoStarting) return;
     if (!user && isDemoEntry()) {
+      startAfterLogin.current = true;
       setDemoStarting(true);
       void loginAsGuest().finally(() => setDemoStarting(false));
       return;
@@ -42,7 +59,11 @@ export default function LandingPage() {
         message: t('home.loginMessage'),
         confirmLabel: t('common.googleLogin'),
         cancelLabel: t('common.cancel'),
-        onConfirm: () => login('/form'),
+        onConfirm: () => {
+          // 登入完成後由上面的 useEffect 帶到表單（或已有的排盤結果）
+          startAfterLogin.current = true;
+          void login();
+        },
       });
       return;
     }
