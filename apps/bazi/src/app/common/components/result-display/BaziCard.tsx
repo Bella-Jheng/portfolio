@@ -6,7 +6,7 @@ import type { Reading } from '../../../types/bazi';
 import type { MagazineTheme } from './theme';
 import { ELEMENT_ENGLISH, STEM_ELEMENT } from './theme';
 import { useLocale } from '../../../lib/i18n/locale-context';
-import { patternLabel, stemEn, strengthLabel } from '../../../lib/i18n/glossary';
+import { stemEn, strengthLabel } from '../../../lib/i18n/glossary';
 
 const ELEMENT_DEFAULT_TRAITS: Record<string, string> = {
   木: '創意・成長・仁慈',
@@ -24,12 +24,12 @@ const ELEMENT_DEFAULT_TRAITS_EN: Record<string, string> = {
   水: 'Wise · Flexible · Thoughtful',
 };
 
+// 依徐玉蘭課程不取「XX格」名稱，只顯示身強弱
 function parseSummary(text?: string | null) {
   if (!text) return {};
   const line = text.split('\n')[0];
   return {
-    pattern: line.match(/【格局】([^｜\n]+)/)?.[1]?.trim(),
-    strength: line.match(/(身強|身弱)/)?.[1],
+    strength: line.match(/(從強|從弱|身強|身弱)/)?.[1],
   };
 }
 
@@ -47,7 +47,7 @@ export const BaziCard = forwardRef<HTMLDivElement, BaziCardProps>(
     const defaultTraits = locale === 'en' ? ELEMENT_DEFAULT_TRAITS_EN : ELEMENT_DEFAULT_TRAITS;
     const traits = reading.fortune.traits || defaultTraits[dayElement] || '';
     // 格局、身強弱要從中文主版本解析（英文版的格式對不上）
-    const { pattern, strength } = parseSummary((reading.fortuneZh ?? reading.fortune).tenGodAnalysis);
+    const { strength } = parseSummary((reading.fortuneZh ?? reading.fortune).tenGodAnalysis);
 
     const dotGridStyle = {
       backgroundImage: `radial-gradient(${theme.accent}40 2px, transparent 2px)`,
@@ -107,12 +107,11 @@ export const BaziCard = forwardRef<HTMLDivElement, BaziCardProps>(
           <div className="absolute left-0 top-0 bottom-0 w-12" style={dotGridStyle} />
           <div className="absolute right-0 top-0 bottom-0 w-12" style={dotGridStyle} />
           {/* B：命盤摘要 */}
-          {(dayStem || strength || pattern) && (
+          {(dayStem || strength) && (
             <p className="relative z-10 text-[10px] font-mono tracking-widest text-black/40">
               {[
                 dayStem && t('card.summaryDay', { stem: dayStem, element: dayElement, stemEn: stemEn(dayStem) }),
                 strength && strengthLabel(strength, locale),
-                pattern && patternLabel(pattern, locale),
               ].filter(Boolean).join(' · ')}
             </p>
           )}

@@ -6,7 +6,7 @@ import {
   getBranchHiddenStems,
 } from '../../../lib/bazi-calculator';
 import { useLocale } from '../../../lib/i18n/locale-context';
-import { elementLabel, patternLabel, strengthLabel, tenGodLabel } from '../../../lib/i18n/glossary';
+import { elementLabel, strengthLabel, tenGodLabel } from '../../../lib/i18n/glossary';
 import type { MessageKey } from '../../../lib/i18n/messages';
 
 const FIVE_ELEMENTS = new Set(['木', '火', '土', '金', '水']);
@@ -30,12 +30,11 @@ function extractElements(text: string): string[] {
 function parseTenGodSummary(text?: string | null) {
   if (!text) return {};
   const line = text.split('\n')[0];
-  const patternMatch = line.match(/【格局】([^｜\n]+)/);
-  const strengthMatch = line.match(/(身強|身弱)/);
+  // 依徐玉蘭課程不取「XX格」名稱，只顯示身強弱與用神忌神
+  const strengthMatch = line.match(/(從強|從弱|身強|身弱)/);
   const helpfulMatch = line.match(/用神[：:]\s*([^｜\n]+)/);
   const harmfulMatch = line.match(/忌神[：:]\s*([^｜\n]+)/);
   return {
-    pattern: patternMatch?.[1]?.trim(),
     strength: strengthMatch?.[1],
     helpful: helpfulMatch ? extractElements(helpfulMatch[1]) : [],
     harmful: harmfulMatch ? extractElements(harmfulMatch[1]) : [],
@@ -97,9 +96,9 @@ export function BaziTableSlide({ reading, theme, mobile }: BaziTableSlideProps) 
       </div>
 
       {/* Summary badges */}
-      {(tgs.pattern || tgs.strength || (tgs.helpful && tgs.helpful.length > 0)) && (
+      {(tgs.strength || (tgs.helpful && tgs.helpful.length > 0)) && (
         <div className="flex flex-col gap-3 shrink-0">
-          {/* Row 1: 日主、身強弱、格局 */}
+          {/* Row 1: 日主、身強弱 */}
           <div className="flex flex-wrap gap-2 items-center">
             {dayStem && (
               <span className="px-4 py-1.5 rounded-full border border-[#D5CEC7] text-sm font-bold text-[#4A4A4A] bg-white whitespace-nowrap">
@@ -109,11 +108,6 @@ export function BaziTableSlide({ reading, theme, mobile }: BaziTableSlideProps) 
             {tgs.strength && (
               <span className="px-4 py-1.5 rounded-full text-sm font-bold whitespace-nowrap" style={{ backgroundColor: '#FFF8E0', color: '#8B6914' }}>
                 {strengthLabel(tgs.strength, locale)}
-              </span>
-            )}
-            {tgs.pattern && (
-              <span className="px-4 py-1.5 rounded-full text-sm font-bold text-white whitespace-nowrap" style={{ backgroundColor: theme.accent }}>
-                {patternLabel(tgs.pattern, locale)}
               </span>
             )}
           </div>

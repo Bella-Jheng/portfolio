@@ -103,7 +103,7 @@ export function BirthDateInput({ value, onChange, disabled = false }: Props) {
         >
           <option value="">{t('form.hourUnknown')}</option>
           {SHICHEN.map((shichen) => (
-            <option key={shichen.branch} value={shichen.hours[0]}>
+            <option key={shichen.hours[0]} value={shichen.hours[0]}>
               {locale === 'en' ? shichenLabelEn(shichen.label, shichen.branch) : shichen.label}
             </option>
           ))}

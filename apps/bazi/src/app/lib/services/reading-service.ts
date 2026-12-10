@@ -11,16 +11,17 @@ import {
 } from '../anthropic';
 import {
   calculateBaziPillars,
-  getDominantElements,
   calculateMajorFortune,
   getAnnualPillar,
   getMonthPillar,
-  calculateDayMasterStrength,
+  calculateDayMasterScore,
   recalibrateDayMasterStrength,
   defaultDayMasterStrength,
   STEMS,
   BRANCHES,
 } from '../bazi-calculator';
+import { describeLuckContext } from '../luck-context';
+import { formatKnowledge, selectKnowledge, type KnowledgeFocus } from '../knowledge-select';
 import { resolveResubmitAction, type ExistingReadingInput, type IncomingReadingInput } from '../reading-resubmit';
 import {
   SUMMARY_FORTUNE_KEYS,
@@ -88,6 +89,7 @@ export interface MajorFortuneInfo {
   currentCycle: string;
   currentAnnual: string;
   currentMonth: string;
+  luckNotes?: string;
 }
 
 export interface ReadingGenerationContext {
@@ -95,6 +97,8 @@ export interface ReadingGenerationContext {
   currentYear: number;
   majorFortuneInfo?: MajorFortuneInfo;
   strength: string;
+  /** 加權分數；使用者校正後強弱跟分數對不上時不給，避免 AI 混淆 */
+  strengthScore?: number;
 }
 
 function sanitizeQuestions(questions: QuestionAnswer[] | undefined): Omit<QuestionAnswer, 'userId'>[] {
@@ -117,6 +121,7 @@ function pickUntranslated(
 
 class ReadingService {
   // 查 knowledge collection + 算大運/日主強弱，供生成/重算命盤時共用
+  // focus 決定帶哪些知識：核心方法筆記每次都帶，主題筆記只在對應的分析帶（見 knowledge-select.ts）
   async buildGenerationContext(
     pillars: BaziPillars,
     birthYear: number,
@@ -124,14 +129,10 @@ class ReadingService {
     birthDay: number,
     gender?: Gender,
     strengthCalibration?: StrengthCalibrationAnswer[],
+    focus: KnowledgeFocus = 'overview',
   ): Promise<ReadingGenerationContext> {
-    const dominantElements = getDominantElements(pillars);
-    const queryTags = [...dominantElements, '桃花', '財運', '健康', '事業', '運勢', '通用'];
-
-    const knowledgeDocs = await knowledgeRepository.queryByTags(queryTags);
-    const knowledge = knowledgeDocs
-      .map((doc) => `【${doc['title']}】\n${doc['content']}`)
-      .join('\n\n');
+    const knowledgeDocs = await knowledgeRepository.listAll();
+    const knowledge = formatKnowledge(selectKnowledge(knowledgeDocs, focus));
 
     const currentYear = new Date().getFullYear();
     const yearStemIdx = STEMS.indexOf(pillars.year.stem);
@@ -153,15 +154,22 @@ class ReadingService {
           : '尚未入大運',
         currentAnnual: `${annual.stem}${annual.branch}（${currentYear} 年）`,
         currentMonth: `${monthly.stem}${monthly.branch}（${currentYear} 年 ${currentMonthNum} 月）`,
+        luckNotes: describeLuckContext({ pillars, currentYear, cycle, annual }),
       };
     }
 
-    const baseStrength = calculateDayMasterStrength(pillars);
+    const { score, strength: baseStrength } = calculateDayMasterScore(pillars);
     const strength = strengthCalibration?.length
       ? recalibrateDayMasterStrength(baseStrength, strengthCalibration)
       : defaultDayMasterStrength(baseStrength);
 
-    return { knowledge, currentYear, majorFortuneInfo, strength };
+    return {
+      knowledge,
+      currentYear,
+      majorFortuneInfo,
+      strength,
+      strengthScore: strength === baseStrength ? score : undefined,
+    };
   }
 
   // 首頁送出生日：admin 永遠新建；一般使用者一人一次，依 resolveResubmitAction 決定沿用既有命盤或覆蓋重算
@@ -357,6 +365,8 @@ class ReadingService {
       data.birthMonth as number,
       data.birthDay as number,
       data.gender as Gender | undefined,
+      undefined,
+      'question',
     );
 
     const answer = await answerCustomQuestion({
@@ -366,6 +376,8 @@ class ReadingService {
       knowledge: context.knowledge,
       gender: data.gender as Gender | undefined,
       majorFortuneInfo: context.majorFortuneInfo,
+      strength: context.strength,
+      strengthScore: context.strengthScore,
       locale,
     });
 
@@ -405,7 +417,7 @@ class ReadingService {
     };
 
     await chargeDemo(id, userId, 'detail', DEMO_LIMITS.details);
-    const context = await this.buildGenerationContext(pillars, birthYear, birthMonth, birthDay, gender);
+    const context = await this.buildGenerationContext(pillars, birthYear, birthMonth, birthDay, gender, undefined, section);
     const detail = await generateDetailedAnalysis({
       gender,
       birthYear,

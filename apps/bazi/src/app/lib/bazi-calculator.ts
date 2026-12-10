@@ -141,11 +141,11 @@ export function getMonthPillar(year: number, month: number, day: number): Pillar
 
 // ─── Day pillar ──────────────────────────────────────────────────────────────
 // Reference: 1900/01/01 = 甲戌 (stem 0, branch 10)
-// 晚子時(23:00–24:00) 和 早子時(00:00–01:00) 均屬隔天日柱
+// 子時換日：23:00 之後算隔天的日柱（徐玉蘭課程 0106 問答）。
+// 00:00–01:00（早子時）本來就是隔天的日期，不能再加一天
 function getDayPillar(year: number, month: number, day: number, hour?: number): Pillar {
   let jdn = getJulianDayNumber(year, month, day);
-  // 子時 (23:00–01:00) belongs to the next day's pillar
-  if (hour === 23 || hour === 0) jdn += 1;
+  if (hour === 23) jdn += 1;
 
   const dayOffset = jdn - JDN_BASE;
   const stemIndex   = mod(dayOffset, 10);
@@ -192,7 +192,7 @@ export function calculateBaziPillars(
   const dayPillar   = getDayPillar(year, month, day, hour);
 
   const jdn = getJulianDayNumber(year, month, day);
-  const dayOffset   = jdn - JDN_BASE + (hour === 23 || hour === 0 ? 1 : 0);
+  const dayOffset   = jdn - JDN_BASE + (hour === 23 ? 1 : 0);
   const dayStemIndex = mod(dayOffset, 10);
 
   const hourPillar = hour !== undefined
@@ -295,15 +295,7 @@ export type DayMasterStrength = '從強' | '身強' | '身弱' | '從弱';
 const STEM_WEIGHTS:   Record<string, number> = { year: 5,  month: 5,  hour: 5  };
 const BRANCH_WEIGHTS: Record<string, number> = { year: 20, month: 35, day: 20, hour: 10 };
 
-// 庫: triggered only when the stem in the SAME pillar matches (notes 1-3 Step 4 ②)
-const KU_CONFIG: Record<string, { stored: string; triggers: string[] }> = {
-  未: { stored: '木', triggers: ['甲', '乙'] },
-  辰: { stored: '水', triggers: ['壬', '癸'] },
-  戌: { stored: '火', triggers: ['丙', '丁'] },
-  丑: { stored: '金', triggers: ['庚', '辛'] },
-};
-
-// 三合 (長生+帝旺+墓庫) — all 3 present → branches CONVERT to this element
+// 三合 (長生+帝旺+墓庫)
 const SANHE_GROUPS: Array<{ branches: string[]; element: string }> = [
   { branches: ['申', '子', '辰'], element: '水' },
   { branches: ['亥', '卯', '未'], element: '木' },
@@ -311,7 +303,7 @@ const SANHE_GROUPS: Array<{ branches: string[]; element: string }> = [
   { branches: ['巳', '酉', '丑'], element: '金' },
 ];
 
-// 三會 (same season) — all 3 present → branches CONVERT to this element (stronger than 三合)
+// 三會 (same season)
 const SANHUI_GROUPS: Array<{ branches: string[]; element: string }> = [
   { branches: ['亥', '子', '丑'], element: '水' },
   { branches: ['寅', '卯', '辰'], element: '木' },
@@ -319,123 +311,109 @@ const SANHUI_GROUPS: Array<{ branches: string[]; element: string }> = [
   { branches: ['申', '酉', '戌'], element: '金' },
 ];
 
-// 半合 (peak 旺氣字 + one adjacent) — additive bonus only, no element conversion
-const BANHE_GROUPS: Array<{ peak: string; others: string[]; element: string }> = [
-  { peak: '子', others: ['申', '辰'], element: '水' },
-  { peak: '卯', others: ['亥', '未'], element: '木' },
-  { peak: '午', others: ['寅', '戌'], element: '火' },
-  { peak: '酉', others: ['巳', '丑'], element: '金' },
+// 六合：相鄰兩柱的地支被合住（合絆）就不能貪生忘剋
+const LIUHE_PAIRS: string[][] = [
+  ['子', '丑'], ['寅', '亥'], ['卯', '戌'], ['辰', '酉'], ['巳', '申'], ['午', '未'],
 ];
 
-// 暗拱 (first + last of 三合, peak absent) — weaker additive bonus
-const ANGONG_GROUPS: Array<{ ends: string[]; peak: string; element: string }> = [
-  { ends: ['申', '辰'], peak: '子', element: '水' },
-  { ends: ['亥', '未'], peak: '卯', element: '木' },
-  { ends: ['寅', '戌'], peak: '午', element: '火' },
-  { ends: ['巳', '丑'], peak: '酉', element: '金' },
-];
+export interface DayMasterScore {
+  /** 生我、同我的字的權重加總，換算成 0–100（沒有時辰時以前六字 85% 為滿分） */
+  score: number;
+  strength: DayMasterStrength;
+}
 
-export function calculateDayMasterStrength(pillars: BaziPillars): DayMasterStrength {
-  const dayEl      = STEM_ELEMENTS[pillars.day.stem];
+// 依徐玉蘭課程 1-3 定格局步驟與 0106 問答的計分細節：
+// 1. 日干以外七字，生我、同我的字權重相加（年干5 年支20 月干5 月支35 日支20 時干5 時支10）
+// 2. 三會、三合、半合、暗拱成局時，地支改算成局的五行
+// 3. 四庫：辰看正上方天干（甲→木、壬→水）；戌、未日主為火時算火，丙戌算火，乙未算木庫；辛丑算金
+// 4. 貪生忘剋：月柱或時柱地支剋日主、同柱天干生日主 → 地支改算加分；被六合合住的地支不算；年柱不算
+// 以上轉換「只有對日主加分時才做」，原本就加分的字不會因為轉換而變成扣分
+// ≥45 身強（剛好 45 偏平衡）、<45 身弱、>80 從強候選、<20 從弱候選（剛好 20 仍是身弱），最後都要用流年定盤
+export function calculateDayMasterScore(pillars: BaziPillars): DayMasterScore {
+  const dayEl       = STEM_ELEMENTS[pillars.day.stem];
   const generatesMe = Object.keys(GENERATES).find(key => GENERATES[key] === dayEl) ?? '';
-  const controlsMe  = Object.keys(CONTROLS).find(key => CONTROLS[key] === dayEl)  ?? '';
-  const iGenerate   = GENERATES[dayEl] ?? '';
-  const iControl    = CONTROLS[dayEl]  ?? '';
+  const controlsMe  = Object.keys(CONTROLS).find(key => CONTROLS[key] === dayEl) ?? '';
+  const supports    = (el: string) => el === dayEl || el === generatesMe;
 
-  type Entry = { pillar: Pillar; key: string };
-  const entries: Entry[] = [
+  type Key = 'year' | 'month' | 'day' | 'hour';
+  const entries: Array<{ pillar: Pillar; key: Key }> = [
     { pillar: pillars.year,  key: 'year'  },
     { pillar: pillars.month, key: 'month' },
     { pillar: pillars.day,   key: 'day'   },
-    ...(pillars.hour ? [{ pillar: pillars.hour, key: 'hour' }] : []),
+    ...(pillars.hour ? [{ pillar: pillars.hour, key: 'hour' as const }] : []),
   ];
-
   const allBranches = entries.map(entry => entry.pillar.branch);
 
-  // ── 三會 / 三合: full element conversion for those branch characters ───────────
-  // 三會 takes priority over 三合
-  const branchConvert = new Map<string, string>(); // branch char → new element
+  // 地支組合帶來的候選五行（三會 > 三合 > 半合 > 暗拱）
+  const comboElement = new Map<string, string>();
+  const setCombo = (branches: string[], element: string) =>
+    branches.forEach(br => { if (!comboElement.has(br)) comboElement.set(br, element); });
   for (const group of SANHUI_GROUPS) {
-    if (group.branches.every(br => allBranches.includes(br)))
-      group.branches.forEach(br => branchConvert.set(br, group.element));
+    if (group.branches.every(br => allBranches.includes(br))) setCombo(group.branches, group.element);
   }
   for (const group of SANHE_GROUPS) {
-    if (group.branches.every(br => allBranches.includes(br)))
-      group.branches.forEach(br => { if (!branchConvert.has(br)) branchConvert.set(br, group.element); });
+    const [first, peak, last] = group.branches;
+    const has = (br: string) => allBranches.includes(br);
+    const element = group.element === '火' && dayEl === '土' ? '土' : group.element; // 寅午戌：日主土時當土局
+    if (has(first) && has(peak) && has(last)) setCombo(group.branches, element);
+    else if (has(peak) && (has(first) || has(last))) setCombo([first, peak, last].filter(has), element); // 半合
+    else if (has(first) && has(last)) setCombo([first, last], element); // 暗拱
   }
 
-  // Helper: effective element for a branch (with 庫 trigger and 三合/三會 conversion)
-  const effectiveBranchEl = (branch: string, pillarStem: string): string => {
-    const converted = branchConvert.get(branch);
-    if (converted) return converted;
-    const ku = KU_CONFIG[branch];
-    if (ku?.triggers.includes(pillarStem)) return ku.stored; // 庫 triggered → converts to stored element
-    return BRANCH_ELEMENTS[branch]; // 本氣
+  // 四庫的候選五行
+  const kuElement = (branch: string, stem: string): string | undefined => {
+    if (branch === '辰') return stem === '甲' ? '木' : stem === '壬' ? '水' : undefined;
+    if (branch === '戌') return dayEl === '火' || stem === '丙' ? '火' : undefined;
+    if (branch === '未') return stem === '乙' ? '木' : dayEl === '火' ? '火' : undefined;
+    if (branch === '丑') return stem === '辛' ? '金' : undefined;
+    return undefined;
   };
 
-  // ── 半合 / 暗拱: additive bonus (no conversion) ───────────────────────────────
-  // Skip branches already converted by 三合/三會 or 庫 to avoid double-counting
-  const convertedBranches = new Set<string>(branchConvert.keys());
-  for (const { pillar } of entries) {
-    const ku = KU_CONFIG[pillar.branch];
-    if (ku?.triggers.includes(pillar.stem)) convertedBranches.add(pillar.branch);
-  }
+  const effectiveBranchEl = (branch: string, stem: string): string => {
+    const base = BRANCH_ELEMENTS[branch];
+    if (supports(base)) return base;
+    const candidates = [comboElement.get(branch), kuElement(branch, stem)];
+    return candidates.find(el => el && supports(el)) ?? base;
+  };
 
-  const bonusMap = new Map<string, number>();
-  const addBonus = (el: string, pts: number) =>
-    bonusMap.set(el, (bonusMap.get(el) ?? 0) + pts);
+  const isLocked = (index: number): boolean => {
+    const branch = entries[index].pillar.branch;
+    return [index - 1, index + 1].some(other => {
+      const neighbor = entries[other]?.pillar.branch;
+      return !!neighbor && LIUHE_PAIRS.some(pair => pair.includes(branch) && pair.includes(neighbor) && branch !== neighbor);
+    });
+  };
 
-  for (const group of BANHE_GROUPS) {
-    const peakOk  = allBranches.includes(group.peak)  && !convertedBranches.has(group.peak);
-    const otherOk = group.others.some(br => allBranches.includes(br) && !convertedBranches.has(br));
-    if (peakOk && otherOk) addBonus(group.element, 5);
-  }
-  for (const group of ANGONG_GROUPS) {
-    const endsOk = group.ends.every(br => allBranches.includes(br) && !convertedBranches.has(br));
-    if (endsOk && !allBranches.includes(group.peak)) addBonus(group.element, 3);
-  }
-
-  // ── Score ─────────────────────────────────────────────────────────────────────
   let support = 0;
-  let drain   = 0;
-
-  const score = (el: string, w: number) => {
-    if (el === dayEl || el === generatesMe)                              support += w;
-    else if (el === controlsMe || el === iGenerate || el === iControl)  drain   += w;
-  };
-
-  // Stems (skip day stem — it IS the day master)
-  for (const { pillar, key } of entries) {
-    if (key === 'day') continue;
-    const weight = STEM_WEIGHTS[key];
-    if (weight) score(STEM_ELEMENTS[pillar.stem], weight);
-  }
-
-  // Branches
-  for (const { pillar, key } of entries) {
+  let maxWeight = 0;
+  entries.forEach(({ pillar, key }, index) => {
+    if (key !== 'day') {
+      const weight = STEM_WEIGHTS[key];
+      maxWeight += weight;
+      if (supports(STEM_ELEMENTS[pillar.stem])) support += weight;
+    }
     const weight = BRANCH_WEIGHTS[key];
+    maxWeight += weight;
     const el = effectiveBranchEl(pillar.branch, pillar.stem);
+    if (supports(el)) { support += weight; return; }
+    const greedForBirth = (key === 'month' || key === 'hour')
+      && el === controlsMe
+      && STEM_ELEMENTS[pillar.stem] === generatesMe
+      && !isLocked(index);
+    if (greedForBirth) support += weight;
+  });
 
-    // 貪生忘剋 (notes 1-3 Step 4 ①):
-    // Branch 剋s day master, BUT its own same-pillar stem is generated BY the branch
-    // → branch is "busy generating" its stem, forgets to 剋 day master
-    if (el === controlsMe && GENERATES[el] === STEM_ELEMENTS[pillar.stem]) continue;
+  const score = Math.round((support / maxWeight) * 1000) / 10;
+  let strength: DayMasterStrength;
+  if (score > 80) strength = '從強';
+  else if (score >= 45) strength = '身強';
+  else if (score < 20) strength = '從弱';
+  else strength = '身弱';
+  return { score, strength };
+}
 
-    score(el, weight);
-  }
-
-  // 半合 / 暗拱 additive bonuses
-  for (const [el, bonus] of bonusMap) score(el, bonus);
-
-  const total = support + drain;
-  if (total === 0) return '身弱';
-  const ratio = support / total;
-
-  // Thresholds from notes 1-3
-  if (ratio > 0.80) return '從強';
-  if (ratio < 0.20) return '從弱';
-  if (ratio >= 0.45) return '身強';
-  return '身弱';
+export function calculateDayMasterStrength(pillars: BaziPillars): DayMasterStrength {
+  return calculateDayMasterScore(pillars).strength;
 }
 
 // ─── Strong-element year finder (for 身強/身弱校正問卷) ─────────────────────────
@@ -556,28 +534,6 @@ export function calculateMajorFortune(
   });
 
   return { startDays: days, startAge, startMonths, cycles };
-}
-
-// ─── Fortune pattern (命格) ───────────────────────────────────────────────────
-// Rule: month stem (月干透出) takes priority; fall back to month branch main hidden stem
-const PATTERN_NAMES: Record<TenGod, string> = {
-  食神: '食神格', 傷官: '傷官格',
-  偏財: '偏財格', 正財: '正財格',
-  七殺: '七殺格', 正官: '正官格',
-  偏印: '偏印格', 正印: '正印格',
-  比肩: '建祿格', 劫財: '月劫格',
-};
-
-export function getFortunePattern(monthBranch: string, monthStem: string, dayStem: string): string {
-  // Priority 1: month stem transparent ten god (not 比肩/劫財)
-  const stemGod = getTenGod(dayStem, monthStem);
-  if (stemGod !== '比肩' && stemGod !== '劫財') {
-    return PATTERN_NAMES[stemGod] ?? '特殊格局';
-  }
-  // Priority 2: month branch main hidden stem
-  const mainBranchStem = BRANCH_HIDDEN_STEMS[monthBranch]?.[0];
-  if (!mainBranchStem) return '特殊格局';
-  return PATTERN_NAMES[getTenGod(dayStem, mainBranchStem)] ?? '特殊格局';
 }
 
 // ─── Annual luck pillar (流年) ────────────────────────────────────────────────
