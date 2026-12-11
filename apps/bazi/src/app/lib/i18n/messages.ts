@@ -174,6 +174,8 @@ const zh = {
   'table.noHour': '未填寫時柱',
   'table.unknown': '未知',
   'table.hourBranch': ' · {branch}時',
+  'hint.readMore': '到知識頁看完整說明',
+  'hint.open': '{term} 是什麼？',
 
   // 大運流年
   'fortune.title': '大運 / 流年',
@@ -516,6 +518,8 @@ const en: Record<MessageKey, string> = {
   'table.noHour': 'No birth time',
   'table.unknown': 'Unknown',
   'table.hourBranch': ' · {branch} hour',
+  'hint.readMore': 'Read the full guide',
+  'hint.open': 'What is {term}?',
 
   'fortune.title': 'Luck Cycles',
   'fortune.start': 'Starts {years} yr{months} after birth',

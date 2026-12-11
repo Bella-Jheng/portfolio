@@ -8,6 +8,8 @@ import {
 import { useLocale } from '../../../lib/i18n/locale-context';
 import { elementLabel, strengthLabel, tenGodLabel } from '../../../lib/i18n/glossary';
 import type { MessageKey } from '../../../lib/i18n/messages';
+import { TermHint } from '../term-hint/TermHint';
+import { strengthTermKey } from '../../../lib/term-hints';
 
 const FIVE_ELEMENTS = new Set(['木', '火', '土', '金', '水']);
 
@@ -101,14 +103,18 @@ export function BaziTableSlide({ reading, theme, mobile }: BaziTableSlideProps) 
           {/* Row 1: 日主、身強弱 */}
           <div className="flex flex-wrap gap-2 items-center">
             {dayStem && (
-              <span className="px-4 py-1.5 rounded-full border border-[#D5CEC7] text-sm font-bold text-[#4A4A4A] bg-white whitespace-nowrap">
-                {t('table.dayMaster', { stem: dayStem, element: el(dayElement) })}
-              </span>
+              <TermHint term="dayMaster" variant="badge" accent={theme.accent}>
+                <span className="block px-4 py-1.5 rounded-full border border-[#D5CEC7] text-sm font-bold text-[#4A4A4A] bg-white whitespace-nowrap">
+                  {t('table.dayMaster', { stem: dayStem, element: el(dayElement) })}
+                </span>
+              </TermHint>
             )}
             {tgs.strength && (
-              <span className="px-4 py-1.5 rounded-full text-sm font-bold whitespace-nowrap" style={{ backgroundColor: '#FFF8E0', color: '#8B6914' }}>
-                {strengthLabel(tgs.strength, locale)}
-              </span>
+              <TermHint term={strengthTermKey(tgs.strength)} variant="badge" accent={theme.accent}>
+                <span className="block px-4 py-1.5 rounded-full text-sm font-bold whitespace-nowrap" style={{ backgroundColor: '#FFF8E0', color: '#8B6914' }}>
+                  {strengthLabel(tgs.strength, locale)}
+                </span>
+              </TermHint>
             )}
           </div>
 
@@ -117,7 +123,7 @@ export function BaziTableSlide({ reading, theme, mobile }: BaziTableSlideProps) 
             <div className="flex flex-wrap gap-x-5 gap-y-2 items-center">
               {tgs.helpful && tgs.helpful.length > 0 && (
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-[#6B6159] whitespace-nowrap">{t('table.helpful')}</span>
+                  <TermHint term="helpful" accent={theme.accent} className="text-xs text-[#6B6159] whitespace-nowrap">{t('table.helpful')}</TermHint>
                   <div className="flex gap-1.5">
                     {tgs.helpful.map((element) => {
                       const badge = ELEMENT_BADGE[element];
@@ -133,7 +139,7 @@ export function BaziTableSlide({ reading, theme, mobile }: BaziTableSlideProps) 
               )}
               {tgs.harmful && tgs.harmful.length > 0 && (
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-[#6B6159] whitespace-nowrap">{t('table.harmful')}</span>
+                  <TermHint term="harmful" accent={theme.accent} className="text-xs text-[#6B6159] whitespace-nowrap">{t('table.harmful')}</TermHint>
                   <div className="flex gap-1.5">
                     {tgs.harmful.map((element) => {
                       const badge = ELEMENT_BADGE[element];
@@ -166,7 +172,7 @@ export function BaziTableSlide({ reading, theme, mobile }: BaziTableSlideProps) 
         ))}
 
         {/* Row 2: 主星 */}
-        <div className="text-left text-xs font-bold text-[#6E665D]">{t('table.rowMain')}</div>
+        <div className="text-left text-xs font-bold text-[#6E665D]"><TermHint term="mainStar" accent={theme.accent}>{t('table.rowMain')}</TermHint></div>
         <div className={`text-xs font-bold ${hasHour ? 'text-[#5C544C]' : 'text-[#C8BFB6]'}`}>
           {hasHour ? tg(getTenGod(dayStem, hourPillar?.stem ?? '')) : t('table.noHour')}
         </div>
@@ -182,7 +188,7 @@ export function BaziTableSlide({ reading, theme, mobile }: BaziTableSlideProps) 
         })}
 
         {/* Row 3: 天干 */}
-        <div className="text-left text-xs font-bold text-[#6E665D] self-center">{t('table.rowStem')}</div>
+        <div className="text-left text-xs font-bold text-[#6E665D] self-center"><TermHint term="stem" accent={theme.accent}>{t('table.rowStem')}</TermHint></div>
         <div className="flex justify-center w-full">
           {hasHour ? (
             <div className="flex flex-col items-center justify-center bg-white border py-2.5 rounded-xl shadow-sm w-full max-w-[50px]" style={{ borderColor: 'rgba(234,229,223,0.8)' }}>
@@ -216,7 +222,7 @@ export function BaziTableSlide({ reading, theme, mobile }: BaziTableSlideProps) 
         })}
 
         {/* Row 4: 地支 */}
-        <div className="text-left text-xs font-bold text-[#6E665D] self-center">{t('table.rowBranch')}</div>
+        <div className="text-left text-xs font-bold text-[#6E665D] self-center"><TermHint term="branch" accent={theme.accent}>{t('table.rowBranch')}</TermHint></div>
         <div className="flex justify-center w-full">
           {hasHour ? (
             <div className="flex flex-col items-center justify-center bg-white border py-2.5 rounded-xl shadow-sm w-full max-w-[50px]" style={{ borderColor: 'rgba(234,229,223,0.8)' }}>
@@ -250,7 +256,7 @@ export function BaziTableSlide({ reading, theme, mobile }: BaziTableSlideProps) 
         })}
 
         {/* Row 5: 藏干 */}
-        <div className="text-left text-xs font-bold text-[#6E665D]">{t('table.rowHidden')}</div>
+        <div className="text-left text-xs font-bold text-[#6E665D]"><TermHint term="hiddenStem" accent={theme.accent}>{t('table.rowHidden')}</TermHint></div>
         <div className="flex gap-1 justify-center flex-wrap min-h-[22px] items-center">
           {hasHour && getBranchHiddenStems(hourPillar?.branch ?? '', dayStem).map((h) => (
             <span key={h.stem} className="text-[11px] font-bold text-[#6B5D57] bg-white border border-[#EAE5DF]/60 px-1 py-0.5 rounded shadow-sm">
@@ -274,7 +280,7 @@ export function BaziTableSlide({ reading, theme, mobile }: BaziTableSlideProps) 
         })}
 
         {/* Row 6: 副星 */}
-        <div className="text-left text-xs font-bold text-[#6E665D]">{t('table.rowSub')}</div>
+        <div className="text-left text-xs font-bold text-[#6E665D]"><TermHint term="subStar" accent={theme.accent}>{t('table.rowSub')}</TermHint></div>
         <div className="flex flex-col items-center justify-center min-h-[28px]">
           {hasHour && getBranchHiddenStems(hourPillar?.branch ?? '', dayStem).map((h) => (
             <span key={h.stem} className="text-[10px] text-[#5C5449] font-medium leading-tight text-center">{tg(h.tenGod)}</span>

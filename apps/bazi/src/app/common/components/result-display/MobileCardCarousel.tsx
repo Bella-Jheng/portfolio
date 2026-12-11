@@ -9,6 +9,7 @@ import { BaziTableSlide } from './BaziTableSlide';
 import { MajorFortuneSlide } from './MajorFortuneSlide';
 import { PersonalitySummaryCard } from './PersonalitySummaryCard';
 import { useLocale } from '../../../lib/i18n/locale-context';
+import { TERM_HINT_TOGGLE_EVENT } from '../term-hint/TermHint';
 
 interface MobileCardCarouselProps {
   reading: Reading;
@@ -25,7 +26,17 @@ export function MobileCardCarousel({ reading, theme }: MobileCardCarouselProps) 
   const [transitionConfig, setTransitionConfig] = useState<React.ComponentProps<typeof motion.div>['transition']>(SPRING);
   const [containerWidth, setContainerWidth] = useState(0);
   const [paused, setPaused] = useState(false);
+  // 名詞說明框開著時暫停自動輪播，不然一換頁說明框就對不到原本的名詞
+  const [hintOpen, setHintOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const onToggle = (event: Event) => setHintOpen((event as CustomEvent<boolean>).detail);
+    el.addEventListener(TERM_HINT_TOGGLE_EVENT, onToggle);
+    return () => el.removeEventListener(TERM_HINT_TOGGLE_EVENT, onToggle);
+  }, []);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -38,13 +49,13 @@ export function MobileCardCarousel({ reading, theme }: MobileCardCarouselProps) 
 
   // 自動輪播：暫停中（拖曳時）不會排程，每次 index 改變都重新倒數
   useEffect(() => {
-    if (paused) return;
+    if (paused || hintOpen) return;
     const timer = setTimeout(() => {
       setTransitionConfig(SPRING);
       setIndex((prev) => (prev + 1) % SLIDE_COUNT);
     }, AUTOPLAY_MS);
     return () => clearTimeout(timer);
-  }, [index, paused]);
+  }, [index, paused, hintOpen]);
 
   const slideWidth = containerWidth || 320;
   const offset = -index * slideWidth;
