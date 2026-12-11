@@ -8,3 +8,7 @@ out-tsc
 # Firebase service account key - 絕對不能 commit！
 service-account.json
 bazi-firebase-key.json
+
+# replace-knowledge.mjs 產生的備份、課程筆記（付費課程內容，不進 repo）
+scripts/knowledge-backup-*.json
+bazi-knowledge-course.json

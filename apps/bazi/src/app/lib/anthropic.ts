@@ -41,6 +41,65 @@ async function withRetry<T>(fn: () => Promise<T>, retries = 3, delayMs = 2000): 
   throw new Error('Max retries reached');
 }
 
+export interface CycleInfo {
+  currentCycle: string;
+  currentAnnual: string;
+  currentMonth: string;
+  /** 程式預算好的大運流年細節（前後五年、十神、刑沖害破、犯太歲），見 luck-context.ts */
+  luckNotes?: string;
+}
+
+function buildCycleSection(info?: CycleInfo): string {
+  if (!info) return '';
+  const luck = info.luckNotes ? `\n【大運流年預算】（系統依課程規則算好，請直接採用）\n${info.luckNotes}\n` : '';
+  return `\n【當前大運 / 流年 / 流月】\n目前大運：${info.currentCycle}\n今年流年：${info.currentAnnual}\n本月流月：${info.currentMonth}\n${luck}`;
+}
+
+// 分析步驟依徐玉蘭人生八字應用課：身強弱用加權計分＋流年定盤，不用得令/得地/得助，也不取「XX格」名稱
+function buildMethodSteps(strength: string, strengthScore?: number): string {
+  const scoreText = strengthScore !== undefined ? `（生我、同我的字權重合計 ${strengthScore}%）` : '';
+  return `## 分析步驟（請依序執行，結果融入回覆）
+
+### Step 1：確認日主五行
+日柱天干即為日主。天干五行：甲乙=木、丙丁=火、戊己=土、庚辛=金、壬癸=水。
+
+### Step 2：身強 / 身弱 / 從格 — 已由系統預算
+此命主：**${strength}**${scoreText}。請直接採用，不要自行重新判斷。
+系統用的是徐玉蘭老師的方法：日干以外七個字，生我、同我的字依位置加權（年干5 年支20 月干5 月支35 日支20 時干5 時支10），≥45 身強、<45 身弱、>80 可能從強、<20 可能從弱，再以使用者回報的過去流年感受校正。
+⚠️ 不要使用「得令、得地、得助」或其他派別的方法分析強弱，也不要替命盤取「正官格」「七殺格」「建祿格」這類格局名稱。
+
+### Step 3：用神 / 忌神
+五行相生：水生木、木生火、火生土、土生金、金生水；相剋：木剋土、土剋水、水剋火、火剋金、金剋木
+
+| 判斷 | 用神（喜） | 忌神（避） |
+|------|----------|----------|
+| 身強 | 剋我（官殺）、我剋（財）、我生（食傷） | 生我（印）、同我（比劫） |
+| 身弱 | 生我（印）、同我（比劫） | 剋我（官殺）、我剋（財）、我生（食傷） |
+| 從強（順勢） | 生我、同我 | 剋我、我剋、我生 |
+| 從弱（順勢） | 剋我、我剋、我生 | 生我、同我 |
+
+身強、從弱的喜用：木→火土金；火→土金水；土→金水木；金→火水木；水→木火土
+身弱、從強的喜用：木→水木；火→木火；土→火土；金→土金（濕土辰丑生金較強）；水→金水
+用神有好幾個時：優先補命盤中數量最多的那個用神；數量相同就都可以，依想加強的面向選（求財補財、求工作補官殺、求表達讀書補食傷）。
+從格的人選工作看十神多寡，只有選伴侶時才求平衡；從弱格官殺多反而好，走官殺年易升遷（一般身弱遇官殺年則壓力大）。得財日、桃花時機不看格局。
+
+### Step 4：十神與六親（以日主為基準）
+- 我剋＝財（異性正財、同性偏財）→ 財運、父親與男性長輩；男命也是妻子／女友、桃花婚姻
+- 剋我＝官殺（異性正官、同性七殺）→ 工作事業、老闆、壓力；女命也是丈夫／男友、桃花婚姻；男命也是子女
+- 我生＝食傷（異性傷官、同性食神）→ 才華、表達口才、技術、讀書、員工、寵物；女命也是子女
+- 生我＝印（異性正印、同性偏印）→ 母親與女性長輩、貴人、學習
+- 同我＝比劫（異性劫財、同性比肩）→ 兄弟姊妹、朋友同學、同事、競爭
+天干陰陽：甲丙戊庚壬=陽；乙丁己辛癸=陰。十神數量越多特質越明顯，透在天干較外顯，藏在地支較內隱。
+
+### Step 5：大運與流年
+- 大運十年一換：前五年看天干、後五年看地支（地支力量較大）；流年地支力量也大於天干。目前在前段或後段、十神、刑沖害破、犯太歲都已在【大運流年預算】算好。
+- 大運是用神＝平衡運，再看流年是什麼十神：平衡運遇財年得財、遇官殺年工作好、遇食傷年才華被看見；遇忌神年要防漏財、健康、家人狀況。
+- 不平衡的運：凡是用神的流年就是好年（好只維持那一年，適合做重大決定）；不平衡運又遇忌神年最辛苦，保守求穩、不做重大決定。好運遇壞年影響較小，壞運遇好年會明顯好轉。
+- 合化幾乎不成立，只當「合絆」：用神被大運或流年合走＝扣分，忌神被合走＝加分。
+- 先看刑沖（力量大、來得快）再看合會；刑沖落在哪一柱就應在那一宮的人事（日支＝伴侶、月柱＝父母兄弟與工作、時柱＝子女、年柱＝長輩）。寅巳申易急事、車關、急性病；丑戌未易糾紛官司、慢性腫瘤。
+- 犯太歲（命盤地支與流年同字或刑沖害破）：建議安太歲、注意車關、跌倒、開刀；大運流年都好時影響較小。`;
+}
+
 // 隱私：送給 AI 的只有性別、出生時間和命盤，不送姓名、Google 帳號（email、uid）等可識別身分的資料；
 // 八字分析本來就用不到姓名，結果頁上「Hi, 名字」是前端用資料庫裡的姓名自己顯示的
 export async function generateBaziReading(params: {
@@ -52,10 +111,11 @@ export async function generateBaziReading(params: {
   pillars: BaziPillars;
   knowledge: string;
   currentYear: number;
-  majorFortuneInfo?: { currentCycle: string; currentAnnual: string; currentMonth: string };
+  majorFortuneInfo?: CycleInfo;
+  strengthScore?: number;
   strength: string;
 }): Promise<FortuneReading> {
-  const { gender, birthYear, birthMonth, birthDay, birthHour, pillars, knowledge, currentYear, majorFortuneInfo, strength } = params;
+  const { gender, birthYear, birthMonth, birthDay, birthHour, pillars, knowledge, currentYear, majorFortuneInfo, strength, strengthScore } = params;
 
   const genderText = gender === 'male' ? '男' : gender === 'female' ? '女' : '未提供';
   const birthTimeText = birthHour !== undefined ? `${birthHour}時` : '（未提供時辰）';
@@ -64,9 +124,7 @@ export async function generateBaziReading(params: {
     ? `\n以下是命理知識庫，請根據這些知識進行分析：\n---\n${knowledge}\n---\n`
     : '';
 
-  const cycleSection = majorFortuneInfo
-    ? `\n【當前大運 / 流年 / 流月】\n目前大運：${majorFortuneInfo.currentCycle}\n今年流年：${majorFortuneInfo.currentAnnual}\n本月流月：${majorFortuneInfo.currentMonth}\n`
-    : '';
+  const cycleSection = buildCycleSection(majorFortuneInfo);
 
   const prompt = `你是一位精通子平八字的命理師。請根據以下已排出的八字命盤，依照子平命理規則進行深度分析。
 ${knowledgeSection}${cycleSection}
@@ -79,36 +137,7 @@ ${formatPillarsForPrompt(pillars)}
 
 ---
 
-## 分析步驟（請依序執行，結果融入回覆）
-
-### Step 1：確認日主五行
-日柱天干即為日主。天干五行：甲乙=木、丙丁=火、戊己=土、庚辛=金、壬癸=水。
-
-### Step 2：格局（身強 / 身弱）— 已由系統預算
-此命主格局：**${strength}**（由命盤邏輯預先計算完成，請直接採用此結果，勿自行重新判斷）。
-
-### Step 3：用神 / 忌神判斷
-
-五行相生：水生木、木生火、火生土、土生金、金生水
-
-| 格局 | 用神（喜） | 忌神（避） |
-|------|----------|----------|
-| 身強 | 剋我（官殺）、我剋（財）、我生（食傷） | 生我（印）、同我（比劫） |
-| 身弱 | 生我（印）、同我（比劫） | 剋我（官殺）、我剋（財）、我生（食傷） |
-| 從強 | 生我、同我 | 剋我、我剋、我生 |
-| 從弱 | 剋我、我剋、我生 | 生我、同我 |
-
-各日主身強用神：木→火土金；火→金水土；土→金水木；金→火水木；水→木火土
-各日主身弱用神：木→水木；火→木火；土→火土；金→土金；水→金水
-
-### Step 4：十神關係（以日主為基準，用於感情與事業解讀）
-- 我剋：正財（異性）/ 偏財（同性）→ 財運、男生感情、父親
-- 剋我：正官（異性）/ 七殺（同性）→ 工作事業、女生感情
-- 我生：傷官（異性）/ 食神（同性）→ 才華創意、女生子女
-- 生我：正印（異性）/ 偏印（同性）→ 貴人、母親
-- 同我：劫財（異性）/ 比肩（同性）→ 平輩、競爭
-
-天干陰陽：甲丙戊庚壬=陽；乙丁己辛癸=陰
+${buildMethodSteps(strength, strengthScore)}
 
 ---
 
@@ -133,9 +162,8 @@ ${formatPillarsForPrompt(pillars)}
 9. **本月運勢**（HTML 格式，200-500字）：${majorFortuneInfo
   ? `內部參考：本月流月「${majorFortuneInfo.currentMonth}」，並綜合目前大運「${majorFortuneInfo.currentCycle}」、今年流年「${majorFortuneInfo.currentAnnual}」判斷本月氣場對命主的影響。⚠️ 輸出時完全不要出現「大運」「流年」「流月」這些詞，也不要提到任何干支或五行組合名稱，全部轉換成一般人聽得懂的白話說法，點出這個月的重點提醒與有利方向。`
   : '（未提供運勢資訊，請略過此項，輸出空字串）'}
-10. **十神命格格局白話重點結論**（遵循徐玉蘭老師體系）：
-  - 六個面向各 2–4 句：①核心性格 ②優勢能力 ③潛在風險 ④事業方向 ⑤感情特質（依性別分析夫星/妻星） ⑥身強弱對此格局的影響
-  - 注意：晚子時（23:00–24:00）歸當日計算，月柱不變
+10. **十神白話重點結論**（遵循徐玉蘭老師體系，不取格局名稱）：
+  - 六個面向各 2–4 句：①核心性格 ②優勢能力 ③潛在風險 ④事業方向 ⑤感情特質（依性別看夫妻星：男看財、女看官殺） ⑥身強弱對命主的影響
 
 請以以下 JSON 格式回覆，不要加入其他文字：
 {
@@ -148,7 +176,7 @@ ${formatPillarsForPrompt(pillars)}
   "actions": "1. 具體建議一\n2. 具體建議二\n3. 具體建議三",
   "cycleAnalysis": "<p>${currentYear} 年運勢 HTML...</p>",
   "monthlyFortune": "<p>本月運勢 HTML...</p>",
-  "tenGodAnalysis": "【格局】格局名稱｜身強/弱｜用神：XX｜忌神：XX\n【核心性格】...\n【優勢能力】...\n【潛在風險】...\n【事業方向】...\n【感情特質】...\n【格局影響】...",
+  "tenGodAnalysis": "【命盤】身強/身弱/從強/從弱｜用神：XX｜忌神：XX\n【核心性格】...\n【優勢能力】...\n【潛在風險】...\n【事業方向】...\n【感情特質】...\n【強弱影響】...",
   "traits": "關鍵詞一・關鍵詞二・關鍵詞三"
 }`;
 
@@ -169,26 +197,23 @@ const DETAIL_SECTIONS = {
   remedy: { key: 'remedyDetail', instruction: () => `**補運建議**（HTML 格式，200-500字）：根據用神五行給出顏色、方向、生肖、飾品建議` },
   cycleAnalysis: {
     key: 'cycleAnalysisDetail',
-    instruction: (year: number, majorFortuneInfo?: { currentCycle: string; currentAnnual: string; currentMonth: string }) => majorFortuneInfo
+    instruction: (year: number, majorFortuneInfo?: CycleInfo) => majorFortuneInfo
       ? `**${year} 年運勢**（HTML 格式，200-500字）：內部參考目前大運「${majorFortuneInfo.currentCycle}」與今年流年「${majorFortuneInfo.currentAnnual}」的核心氣場與五行特質對命主的影響，分析今年整體運勢走向、有利方向與需要注意的風險。⚠️ 輸出時完全不要出現「大運」「流年」字樣，也不要提到任何干支或五行組合名稱（如戊土、丙火、甲乙丙丁、子丑寅卯等），全部轉換成一般人聽得懂的白話說法。這一項不需要點名命盤干支，跟其他面向的「引用命盤」要求不同。`
       : `**${year} 年運勢**（未提供運勢資訊，請輸出空字串）`,
   },
   monthlyFortune: {
     key: 'monthlyFortuneDetail',
-    instruction: (year: number, majorFortuneInfo?: { currentCycle: string; currentAnnual: string; currentMonth: string }) => majorFortuneInfo
+    instruction: (year: number, majorFortuneInfo?: CycleInfo) => majorFortuneInfo
       ? `**本月運勢**（HTML 格式，200-500字）：內部參考本月流月「${majorFortuneInfo.currentMonth}」，並綜合目前大運「${majorFortuneInfo.currentCycle}」與今年流年「${majorFortuneInfo.currentAnnual}」判斷本月氣場對命主的影響，分析這個月的重點提醒與有利方向。⚠️ 輸出時完全不要出現「大運」「流年」「流月」字樣，也不要提到任何干支或五行組合名稱（如戊土、丙火、甲乙丙丁、子丑寅卯等），全部轉換成一般人聽得懂的白話說法。這一項不需要點名命盤干支，跟其他面向的「引用命盤」要求不同。`
       : `**本月運勢**（未提供運勢資訊，請輸出空字串）`,
   },
   tenGodAnalysis: {
     key: 'tenGodAnalysisDetail',
-    instruction: () => `**十神命格格局深度解析**（遵循徐玉蘭老師體系）：
-    - 先標明「主星」（格局十神，即月柱透出或月支本氣的十神）與「副星」（命盤中其他主要出現的十神）
-    - 判定身強身弱（得令/得地/得助三項各別說明）
-    - 確認格局（月柱透出十神優先，再看月支本氣）
-    - 說明複合格局（若有制化關係需標注）
-    - 用神忌神（身強：洩剋耗為用；身弱：生比為用）
-    - 六個面向各 2–4 句：①核心性格 ②優勢能力 ③潛在風險 ④事業方向 ⑤感情特質（依性別分析夫星/妻星） ⑥身強弱對此格局的影響
-    - 注意：晚子時（23:00–24:00）歸當日計算，月柱不變`,
+    instruction: () => `**十神深度解析**（遵循徐玉蘭老師體系）：
+    - 依 Step 4 數一數命盤中五類十神（財、官殺、食傷、印、比劫）各有幾個，天干（主星）與地支藏干（副星）一起數，點出最多與最少的類別及所在的柱
+    - 說明身強弱判斷（直接採用 Step 2 的系統結果與權重分數，用白話說明哪幾個字在幫日主、哪幾個字在耗日主），以及據此得出的用神、忌神；用神有多個時依 Step 3 說明優先補哪個
+    - 不要用得令/得地/得助，也不要取格局名稱
+    - 六個面向各 2–4 句：①核心性格 ②優勢能力 ③潛在風險 ④事業方向 ⑤感情特質（依性別看夫妻星：男看財、女看官殺） ⑥身強弱對命主的影響`,
   },
 } as const;
 
@@ -203,12 +228,13 @@ export async function generateDetailedAnalysis(params: {
   pillars: BaziPillars;
   knowledge: string;
   currentYear: number;
-  majorFortuneInfo?: { currentCycle: string; currentAnnual: string; currentMonth: string };
+  majorFortuneInfo?: CycleInfo;
+  strengthScore?: number;
   strength: string;
   sections: DetailSection[];
   existingSummary?: Partial<FortuneReading>;
 }): Promise<Partial<FortuneReading>> {
-  const { gender, birthYear, birthMonth, birthDay, birthHour, pillars, knowledge, currentYear, majorFortuneInfo, strength, sections, existingSummary } = params;
+  const { gender, birthYear, birthMonth, birthDay, birthHour, pillars, knowledge, currentYear, majorFortuneInfo, strength, strengthScore, sections, existingSummary } = params;
 
   const genderText = gender === 'male' ? '男' : gender === 'female' ? '女' : '未提供';
   const birthTimeText = birthHour !== undefined ? `${birthHour}時` : '（未提供時辰）';
@@ -217,9 +243,7 @@ export async function generateDetailedAnalysis(params: {
     ? `\n以下是命理知識庫，請根據這些知識進行分析：\n---\n${knowledge}\n---\n`
     : '';
 
-  const cycleSection = majorFortuneInfo
-    ? `\n【當前大運 / 流年 / 流月】\n目前大運：${majorFortuneInfo.currentCycle}\n今年流年：${majorFortuneInfo.currentAnnual}\n本月流月：${majorFortuneInfo.currentMonth}\n`
-    : '';
+  const cycleSection = buildCycleSection(majorFortuneInfo);
 
   const summarySection = existingSummary
     ? `\n【已產出的白話重點結論】（本次詳細分析需與其結論保持一致，不可矛盾）\n${sections.map((s) => `${s}：${existingSummary[s] ?? '（無）'}`).join('\n')}\n`
@@ -239,36 +263,7 @@ ${formatPillarsForPrompt(pillars)}
 
 ---
 
-## 分析步驟（請依序執行，結果融入回覆）
-
-### Step 1：確認日主五行
-日柱天干即為日主。天干五行：甲乙=木、丙丁=火、戊己=土、庚辛=金、壬癸=水。
-
-### Step 2：格局（身強 / 身弱）— 已由系統預算
-此命主格局：**${strength}**（由命盤邏輯預先計算完成，請直接採用此結果，勿自行重新判斷）。
-
-### Step 3：用神 / 忌神判斷
-
-五行相生：水生木、木生火、火生土、土生金、金生水
-
-| 格局 | 用神（喜） | 忌神（避） |
-|------|----------|----------|
-| 身強 | 剋我（官殺）、我剋（財）、我生（食傷） | 生我（印）、同我（比劫） |
-| 身弱 | 生我（印）、同我（比劫） | 剋我（官殺）、我剋（財）、我生（食傷） |
-| 從強 | 生我、同我 | 剋我、我剋、我生 |
-| 從弱 | 剋我、我剋、我生 | 生我、同我 |
-
-各日主身強用神：木→火土金；火→金水土；土→金水木；金→火水木；水→木火土
-各日主身弱用神：木→水木；火→木火；土→火土；金→土金；水→金水
-
-### Step 4：十神關係（以日主為基準，用於感情與事業解讀）
-- 我剋：正財（異性）/ 偏財（同性）→ 財運、男生感情、父親
-- 剋我：正官（異性）/ 七殺（同性）→ 工作事業、女生感情
-- 我生：傷官（異性）/ 食神（同性）→ 才華創意、女生子女
-- 生我：正印（異性）/ 偏印（同性）→ 貴人、母親
-- 同我：劫財（異性）/ 比肩（同性）→ 平輩、競爭
-
-天干陰陽：甲丙戊庚壬=陽；乙丁己辛癸=陰
+${buildMethodSteps(strength, strengthScore)}
 
 ---
 
@@ -299,10 +294,12 @@ export async function answerCustomQuestion(params: {
   fortune: FortuneReading;
   knowledge: string;
   gender?: Gender;
-  majorFortuneInfo?: { currentCycle: string; currentAnnual: string };
+  majorFortuneInfo?: { currentCycle: string; currentAnnual: string; luckNotes?: string };
+  strength?: string;
+  strengthScore?: number;
   locale?: 'zh' | 'en';
 }): Promise<string> {
-  const { question, pillars, fortune, knowledge, gender, majorFortuneInfo, locale = 'zh' } = params;
+  const { question, pillars, fortune, knowledge, gender, majorFortuneInfo, strength, strengthScore, locale = 'zh' } = params;
 
   const genderText = gender === 'male' ? '男' : gender === 'female' ? '女' : '未提供';
   const knowledgeSection = knowledge
@@ -310,8 +307,10 @@ export async function answerCustomQuestion(params: {
     : '';
 
   const cycleSection = majorFortuneInfo
-    ? `\n【當前大運 / 流年】（以此為準，忽略既有分析中的大運流年資訊）\n目前大運：${majorFortuneInfo.currentCycle}\n今年流年：${majorFortuneInfo.currentAnnual}\n`
+    ? `\n【當前大運 / 流年】（以此為準，忽略既有分析中的大運流年資訊）\n目前大運：${majorFortuneInfo.currentCycle}\n今年流年：${majorFortuneInfo.currentAnnual}\n${
+      majorFortuneInfo.luckNotes ? `\n【大運流年預算】（系統依課程規則算好，請直接採用）\n${majorFortuneInfo.luckNotes}\n` : ''}`
     : '';
+  const methodSection = strength ? `\n${buildMethodSteps(strength, strengthScore)}\n` : '';
 
   const prompt = `你是一位精通子平八字的命理師。請根據以下資料回答問題。
 ${knowledgeSection}${cycleSection}
@@ -320,7 +319,7 @@ ${knowledgeSection}${cycleSection}
 
 【八字命盤】
 ${formatPillarsForPrompt(pillars)}
-
+${methodSection}
 【既有分析摘要】
 個性格局：${fortune.personality ?? '（未提供）'}
 命格關鍵詞：${fortune.traits ?? '（未提供）'}

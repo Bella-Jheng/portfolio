@@ -180,7 +180,7 @@ export default function TestPage() {
               >
                 <option value="">不知道</option>
                 {SHICHEN.map(shichen => (
-                  <option key={shichen.branch} value={shichen.hours[0]}>{shichen.label}</option>
+                  <option key={shichen.hours[0]} value={shichen.hours[0]}>{shichen.label}</option>
                 ))}
               </select>
             </div>

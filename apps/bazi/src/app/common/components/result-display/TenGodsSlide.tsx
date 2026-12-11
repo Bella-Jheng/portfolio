@@ -6,11 +6,10 @@ import { STEM_ELEMENT } from './theme';
 import {
   getTenGod,
   getBranchHiddenStems,
-  getFortunePattern,
   type TenGod,
 } from '../../../lib/bazi-calculator';
 import { useLocale } from '../../../lib/i18n/locale-context';
-import { elementLabel, patternLabel, tenGodLabel } from '../../../lib/i18n/glossary';
+import { elementLabel, tenGodLabel } from '../../../lib/i18n/glossary';
 
 interface TenGodsSlideProps {
   reading: Reading;
@@ -67,9 +66,6 @@ export function TenGodsSlide({ reading, theme, mobile }: TenGodsSlideProps) {
   const { locale, t } = useLocale();
   const dayStem = reading.pillars.day?.stem ?? '';
   const dayElement = STEM_ELEMENT[dayStem] ?? '';
-  const monthStem = reading.pillars.month?.stem ?? '';
-  const monthBranch = reading.pillars.month?.branch ?? '';
-  const pattern = monthBranch && monthStem && dayStem ? getFortunePattern(monthBranch, monthStem, dayStem) : '';
   const tenGods = collectTenGods(reading);
   const summary = reading.fortune.tenGodAnalysis;
   const summarySections = summary ? parseAnalysisSections(summary) : [];
@@ -84,16 +80,6 @@ export function TenGodsSlide({ reading, theme, mobile }: TenGodsSlideProps) {
         <p className="text-[10px] font-mono text-[#6B6159]">{t('slide.dayMaster', { stem: dayStem, element: elementLabel(dayElement, locale) })}</p>
       </div>
 
-      {/* 命格 badge row */}
-      <div className="flex flex-wrap items-center gap-2 shrink-0">
-        <div
-          className="px-3 py-1.5 rounded-xl text-white font-black text-xs tracking-widest"
-          style={{ backgroundColor: theme.accent }}
-        >
-          {patternLabel(pattern, locale)}
-        </div>
-      </div>
-      
       {/* AI summary */}
       {summary ? (
         summarySections.length > 0 ? (

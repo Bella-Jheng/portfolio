@@ -139,7 +139,8 @@ export const SUMMARY_FORTUNE_KEYS: TranslatableFortuneKey[] = [
 ];
 
 export const SHICHEN = [
-  { branch: '子', label: '子時 (23:00–01:00)', hours: [23, 0] },
+  // 子時跨日：23 點後算隔天的日柱（徐玉蘭課程），所以早子時、晚子時要分開選，否則 00:00–01:00 出生的人會被多算一天
+  { branch: '子', label: '早子時 (00:00–01:00)', hours: [0] },
   { branch: '丑', label: '丑時 (01:00–03:00)', hours: [1, 2] },
   { branch: '寅', label: '寅時 (03:00–05:00)', hours: [3, 4] },
   { branch: '卯', label: '卯時 (05:00–07:00)', hours: [5, 6] },
@@ -151,4 +152,5 @@ export const SHICHEN = [
   { branch: '酉', label: '酉時 (17:00–19:00)', hours: [17, 18] },
   { branch: '戌', label: '戌時 (19:00–21:00)', hours: [19, 20] },
   { branch: '亥', label: '亥時 (21:00–23:00)', hours: [21, 22] },
+  { branch: '子', label: '晚子時 (23:00–24:00)', hours: [23] },
 ];
