@@ -59,21 +59,23 @@ export function DesktopCardCarousel({ reading, theme }: DesktopCardCarouselProps
         spaceBetween={24}
         speed={450}
         grabCursor
+        // 平板（md～lg）天生卡會變成上下排、比 580px 高，所以 lg 以下每張用自己的高度，外框跟著目前這張變高
+        autoHeight
         // 大運、流年那排可以左右捲，手指在上面滑時要捲那一排，不是換頁
         noSwipingSelector=".overflow-x-auto"
         keyboard={{ enabled: true, onlyInViewport: true }}
         className="w-full !py-4"
       >
         {LOOP_SLIDES.map((contentIdx, i) => (
-          <SwiperSlide key={i} className="!w-[85%] max-w-[760px] !h-auto">
+          <SwiperSlide key={i} className="!w-[85%] max-w-[760px]">
             {({ isActive }) => (
               <div
                 className={`h-full transition-all duration-300 origin-center ${
                   isActive ? 'opacity-100 scale-100' : 'opacity-40 scale-95 pointer-events-none'
                 }`}
               >
-                <div className="w-full bg-white border border-[#EAE5DF] rounded-3xl shadow-md p-6 md:p-8 flex flex-col h-[580px] overflow-hidden">
-                  <div className="flex-1 flex items-stretch w-full min-h-0">
+                <div className="w-full bg-white border border-[#EAE5DF] rounded-3xl shadow-md p-6 md:p-8 flex flex-col lg:h-[580px] lg:overflow-hidden">
+                  <div className="flex-1 flex items-stretch w-full lg:min-h-0">
                     {renderSlide(contentIdx, reading, theme)}
                   </div>
                 </div>
