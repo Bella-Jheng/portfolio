@@ -6,6 +6,7 @@ import {
   recalibrateDayMasterStrength,
   defaultDayMasterStrength,
   calculateDayMasterScore,
+  getMonthPillar,
 } from './bazi-calculator';
 import type { BaziPillars } from '../types/bazi';
 
@@ -182,5 +183,26 @@ describe('calculateDayMasterScore（計分細節）', () => {
   it('沒有時辰時以前六字 85 為滿分換算', () => {
     // 甲木：年支子 20、日支寅 20、年干壬 5 = 45 / 85 → 52.9
     expect(calculateDayMasterScore(chart('壬子', '辛酉', '甲寅')).score).toBe(52.9);
+  });
+});
+
+// 五虎遁：丙辛年寅月起庚 → 丙午年（2026）子月庚子、丑月辛丑
+describe('getMonthPillar 子月、丑月', () => {
+  const pillar = (y: number, m: number, d: number) => {
+    const p = getMonthPillar(y, m, d);
+    return `${p.stem}${p.branch}`;
+  };
+  it('大雪後的十二月是庚子', () => expect(pillar(2026, 12, 17)).toBe('庚子'));
+  it('小寒前的一月仍是庚子', () => expect(pillar(2027, 1, 3)).toBe('庚子'));
+  it('小寒後的一月是辛丑', () => expect(pillar(2027, 1, 10)).toBe('辛丑'));
+  it('立春前的二月仍是辛丑', () => expect(pillar(2027, 2, 1)).toBe('辛丑'));
+  it('立春後換成丁未年的壬寅', () => expect(pillar(2027, 2, 10)).toBe('壬寅'));
+  it('其他月份不受影響：丙午年卯月辛卯、亥月己亥', () => {
+    expect(pillar(2026, 3, 17)).toBe('辛卯');
+    expect(pillar(2026, 11, 17)).toBe('己亥');
+  });
+  it('出生在十二月的命盤月柱也跟著修正：1995/12/20 乙亥年戊子月', () => {
+    const p = calculateBaziPillars(1995, 12, 20, 12);
+    expect(`${p.month.stem}${p.month.branch}`).toBe('戊子');
   });
 });
