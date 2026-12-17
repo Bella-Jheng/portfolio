@@ -51,7 +51,7 @@ export function MobileCardCarousel({ reading, theme }: MobileCardCarouselProps) 
       <PersonalitySummaryCard reading={reading} theme={theme} />
 
       {/* 基本排盤 / 大運分析：使用者通常看不懂，收成小輪播 */}
-      <div ref={containerRef}>
+      <div ref={containerRef} className="relative">
         <Swiper
           modules={[A11y]}
           onSwiper={setSwiper}
@@ -74,36 +74,25 @@ export function MobileCardCarousel({ reading, theme }: MobileCardCarouselProps) 
           </SwiperSlide>
         </Swiper>
 
-        {/* 左右箭頭 + 圓點 */}
-        <div className="flex justify-center items-center gap-4 mt-3">
+        {/* 左右箭頭：貼在卡片左右兩側、垂直置中；第一張不顯示左箭頭、最後一張不顯示右箭頭 */}
+        {index > 0 && (
           <CarouselArrow
             direction="prev"
             size="sm"
             label={t('result.prevSlide')}
             onClick={() => swiper?.slidePrev()}
-            disabled={index === 0}
+            className="absolute -left-2 top-1/2 -translate-y-1/2 z-10"
           />
-          <div className="flex items-center gap-2">
-            {Array.from({ length: SLIDE_COUNT }, (_, i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => swiper?.slideTo(i)}
-                aria-label={t('result.slideN', { n: i + 1 })}
-                className={`h-2 rounded-full transition-all ${
-                  i === index ? 'w-5 bg-[#4A4A4A]' : 'w-2 bg-[#D8D2C8]'
-                }`}
-              />
-            ))}
-          </div>
+        )}
+        {index < SLIDE_COUNT - 1 && (
           <CarouselArrow
             direction="next"
             size="sm"
             label={t('result.nextSlide')}
             onClick={() => swiper?.slideNext()}
-            disabled={index === SLIDE_COUNT - 1}
+            className="absolute -right-2 top-1/2 -translate-y-1/2 z-10"
           />
-        </div>
+        )}
       </div>
     </div>
   );
