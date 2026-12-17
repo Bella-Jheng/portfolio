@@ -94,9 +94,10 @@ function getMonthBranchAndYear(
 
   if (month === 1) {
     // Before 小寒 → still 子月 of previous year
+    // 一月還在立春前，年干都屬前一年
     return afterTerm
-      ? { branchIndex: 1, stemYear: year }      // 丑月
-      : { branchIndex: 0, stemYear: year - 1 }; // 子月 (prev year)
+      ? { branchIndex: 1, stemYear: year - 1 }  // 丑月
+      : { branchIndex: 0, stemYear: year - 1 }; // 子月
   }
 
   if (month === 2) {
@@ -129,11 +130,13 @@ function getYearPillar(bornYear: number): Pillar {
 
 // ─── Month pillar ────────────────────────────────────────────────────────────
 // 五虎遁年起月法: 寅月(index 2) stem = yearStem%5*2 + 2
-// general: monthStem = (yearStem%5*2 + monthBranch) % 10
+// 五虎遁：甲己年寅月起丙、乙庚年起戊、丙辛年起庚、丁壬年起壬、戊癸年起甲，之後每月順推一干。
+// 子月、丑月排在寅月之後（第 11、12 個月），不能直接用地支序號加，否則會少兩干（例如丙午年子月是庚子不是戊子）
 export function getMonthPillar(year: number, month: number, day: number): Pillar {
   const { branchIndex, stemYear } = getMonthBranchAndYear(year, month, day);
   const yearStemIndex = mod(stemYear - 1984, 10);
-  const stemIndex = mod(yearStemIndex % 5 * 2 + branchIndex, 10);
+  const monthsSinceYin = mod(branchIndex - 2, 12);
+  const stemIndex = mod((yearStemIndex % 5) * 2 + 2 + monthsSinceYin, 10);
   const stem   = STEMS[stemIndex];
   const branch = BRANCHES[branchIndex];
   return { stem, branch, element: getPillarElement(stem, branch) };
