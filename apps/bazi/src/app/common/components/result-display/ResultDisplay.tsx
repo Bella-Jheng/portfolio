@@ -1,21 +1,18 @@
 'use client';
 
-import { useState, useRef, useEffect, useLayoutEffect, useMemo } from 'react';
+import { useState, useEffect, useLayoutEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import type { Reading } from '../../../types/bazi';
 import { useAuth } from '../../../lib/auth-context';
 import { STEM_ELEMENT, ELEMENT_THEME, DEFAULT_THEME } from './theme';
-import { CardSlide } from './CardSlide';
-import { BaziTableSlide } from './BaziTableSlide';
-import { MajorFortuneSlide } from './MajorFortuneSlide';
 import { MobileCardCarousel } from './MobileCardCarousel';
+import { DesktopCardCarousel } from './DesktopCardCarousel';
 import { ResultScrollGuide, RESULT_SECTION_IDS } from './ResultScrollGuide';
 import { TabSection } from './TabSection';
 import { QASection } from './QASection';
 import { AdminQASection } from './AdminQASection';
 import { FeedbackWidget } from '../feedback/FeedbackWidget';
 import { useLocale } from '../../../lib/i18n/locale-context';
-import type { MessageKey } from '../../../lib/i18n/messages';
 import type { TranslatableFortuneKey } from '../../../types/bazi';
 import { useLocalizedReading } from './use-localized-reading';
 import { TranslationNotice } from './TranslationNotice';
@@ -24,9 +21,6 @@ interface ResultDisplayProps {
   reading: Reading;
   onUpdate: (updated: Reading) => void;
 }
-
-// Carousel: 3 slides — 天生卡 (0), 基本排盤 (1), 大運流年 (2)
-const SLIDE_TITLES: MessageKey[] = ['result.slideCard', 'result.slideTable', 'result.slideFortune'];
 
 // 結果頁一打開就看得到的欄位，加上目前頁籤用到的欄位；英文介面只翻這些，其他頁籤點開才翻
 const ALWAYS_VISIBLE_KEYS: TranslatableFortuneKey[] = ['traits', 'personality', 'tenGodAnalysis'];
@@ -42,36 +36,15 @@ const TAB_KEYS: TranslatableFortuneKey[][] = [
   ['actions'],
 ];
 
-// Infinite carousel for 3 slides: prepend last (2), real slides (0,1,2), append first (0)
-const TRACK_ITEMS = [2, 0, 1, 2, 0];
-
 function deriveTheme(reading: Reading) {
   const dayElement = STEM_ELEMENT[reading.pillars?.day?.stem ?? ''] ?? '';
   return ELEMENT_THEME[dayElement] ?? DEFAULT_THEME;
-}
-
-function renderSlide(
-  contentIdx: number,
-  reading: Reading,
-  theme: ReturnType<typeof deriveTheme>,
-) {
-  switch (contentIdx) {
-    case 0: return <CardSlide reading={reading} theme={theme} />;
-    case 1: return <BaziTableSlide reading={reading} theme={theme} />;
-    case 2: return <MajorFortuneSlide reading={reading} theme={theme} />;
-    default: return null;
-  }
 }
 
 export function ResultDisplay({ reading: sourceReading, onUpdate: onSourceUpdate }: ResultDisplayProps) {
   const { isAdmin, getToken } = useAuth();
   const [recalculating, setRecalculating] = useState(false);
   const [showTopBtn, setShowTopBtn] = useState(false);
-  const [trackIndex, setTrackIndex] = useState(1);
-  const [transitionConfig, setTransitionConfig] = useState<React.ComponentProps<typeof motion.div>['transition']>({
-    type: 'spring', stiffness: 260, damping: 26,
-  });
-  const [containerWidth, setContainerWidth] = useState(0);
   const [activeTabIdx, setActiveTabIdx] = useState(0);
   // 從推播點進來（?tab=monthly）直接打開本月運勢
   useEffect(() => {
@@ -79,7 +52,6 @@ export function ResultDisplay({ reading: sourceReading, onUpdate: onSourceUpdate
     if (tab === 'monthly') setActiveTabIdx(1);
   }, []);
   const [feedbackNudgeSignal, setFeedbackNudgeSignal] = useState(0);
-  const containerRef = useRef<HTMLDivElement>(null);
 
   // 進結果頁時固定停在最上面（天生卡），用 instant 蓋過全站的 smooth 捲動，不會看到往上捲的動畫
   useLayoutEffect(() => {
@@ -123,59 +95,10 @@ export function ResultDisplay({ reading: sourceReading, onUpdate: onSourceUpdate
   };
 
   useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const update = () => setContainerWidth(el.offsetWidth);
-    update();
-    window.addEventListener('resize', update);
-    return () => window.removeEventListener('resize', update);
-  }, []);
-
-  useEffect(() => {
     const onScroll = () => setShowTopBtn(window.scrollY > 400);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-
-  // 鍵盤左右鍵也走同一個安全的移動（stepCarousel 定義在下面，用 ref 拿最新的）
-  const stepCarouselRef = useRef<((dir: 1 | -1) => void) | null>(null);
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (['INPUT', 'TEXTAREA'].includes((document.activeElement?.tagName ?? ''))) return;
-      if (event.key === 'ArrowRight') stepCarouselRef.current?.(1);
-      if (event.key === 'ArrowLeft') stepCarouselRef.current?.(-1);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
-
-  const spring = () => setTransitionConfig({ type: 'spring', stiffness: 260, damping: 26 });
-
-  // 輪播左右各多放一張複本（3 1 2 3 1）做成無限循環：滑到複本後，動畫結束再瞬間跳回對應的真卡片。
-  // 動畫還沒播完就又點（或按鍵盤、拖曳）時，位置會跑到複本外面、整片空白；
-  // 所以每次移動前先把位置拉回真卡片（1–3），再往左右走一格，永遠停在有卡片的位置
-  const trackRef = useRef(trackIndex);
-  trackRef.current = trackIndex;
-  const stepCarousel = (dir: 1 | -1) => {
-    const current = trackRef.current;
-    const real = ((((current - 1) % 3) + 3) % 3) + 1;
-    if (real === current) {
-      spring();
-      setTrackIndex(current + dir);
-      return;
-    }
-    setTransitionConfig({ duration: 0 });
-    setTrackIndex(real);
-    trackRef.current = real;
-    // 等瞬間歸位畫好之後，再用彈簧動畫往下一張
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      spring();
-      setTrackIndex(real + dir);
-    }));
-  };
-  useEffect(() => {
-    stepCarouselRef.current = stepCarousel;
-  });
 
   const handleRecalculate = async () => {
     setRecalculating(true);
@@ -195,12 +118,6 @@ export function ResultDisplay({ reading: sourceReading, onUpdate: onSourceUpdate
     }
   };
 
-  const cardWidth = containerWidth ? Math.min(containerWidth * 0.85, 760) : 320;
-  const gap = 24;
-  const offset = containerWidth ? (containerWidth - cardWidth) / 2 - trackIndex * (cardWidth + gap) : 0;
-  const arrowInset = containerWidth ? Math.max(4, Math.round((containerWidth - cardWidth) / 4 - 20)) : 4;
-  const slideIndex = trackIndex === 0 ? 2 : trackIndex === 4 ? 0 : trackIndex - 1;
-
   return (
     <motion.div
       id={RESULT_SECTION_IDS.card}
@@ -211,81 +128,11 @@ export function ResultDisplay({ reading: sourceReading, onUpdate: onSourceUpdate
     >
       {/* 英文介面：還沒翻好的內容先顯示中文，這裡提示正在準備英文版 */}
       {topPending && notice}
-      {/* Mobile: swiper carousel */}
+      {/* Mobile: 天生卡 + 手動切換的小輪播 */}
       <MobileCardCarousel reading={reading} theme={theme} />
 
-      {/* Desktop: horizontal carousel */}
-      <div className="hidden md:block relative">
-        <button
-          onClick={() => stepCarousel(-1)}
-          className="absolute top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full border border-[#EAE5DF] bg-white flex items-center justify-center text-[#4A4A4A] hover:bg-[#FAF7F4] active:scale-95 transition-all shadow-sm"
-          style={{ left: arrowInset }}
-        >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-          </svg>
-        </button>
-
-        <div ref={containerRef} className="relative w-full overflow-hidden py-4">
-          <motion.div
-            drag="x"
-            dragConstraints={{ left: offset, right: offset }}
-            dragElastic={0.4}
-            onDragStart={spring}
-            onDragEnd={(_, info) => {
-              if (info.offset.x < -70) stepCarousel(1);
-              else if (info.offset.x > 70) stepCarousel(-1);
-              else spring();
-            }}
-            animate={{ x: offset }}
-            transition={transitionConfig}
-            onAnimationComplete={() => {
-              if (trackIndex <= 0) { setTransitionConfig({ duration: 0 }); setTrackIndex(3); }
-              else if (trackIndex >= 4) { setTransitionConfig({ duration: 0 }); setTrackIndex(1); }
-            }}
-            className="flex items-stretch cursor-grab active:cursor-grabbing"
-          >
-            {TRACK_ITEMS.map((contentIdx, trackIdx) => (
-              <div
-                key={trackIdx}
-                style={{ width: cardWidth }}
-                className={`mx-3 shrink-0 transition-all duration-300 origin-center flex items-stretch ${
-                  trackIdx === trackIndex ? 'opacity-100 scale-100' : 'opacity-40 scale-95 pointer-events-none'
-                }`}
-              >
-                <div className="w-full bg-white border border-[#EAE5DF] rounded-3xl shadow-md p-6 md:p-8 flex flex-col h-[580px] overflow-hidden">
-                  <div className="flex-1 flex items-stretch w-full min-h-0">
-                    {renderSlide(contentIdx, reading, theme)}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </motion.div>
-        </div>
-
-        <button
-          onClick={() => stepCarousel(1)}
-          className="absolute top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full border border-[#EAE5DF] bg-white flex items-center justify-center text-[#4A4A4A] hover:bg-[#FAF7F4] active:scale-95 transition-all shadow-sm"
-          style={{ right: arrowInset }}
-        >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
-
-        <div className="flex flex-col items-center gap-1.5 mt-2">
-          <span className="text-xs font-bold tracking-widest text-[#636363] uppercase">{t(SLIDE_TITLES[slideIndex])}</span>
-          <div className="flex items-center gap-3 w-full max-w-[240px]">
-            <span className="text-[10px] font-mono text-[#6B6159] tracking-widest shrink-0">{slideIndex + 1} / 3</span>
-            <div className="h-1 flex-1 bg-black/5 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-[#4A4A4A] transition-all duration-300 ease-out"
-                style={{ width: `${((slideIndex + 1) / 3) * 100}%` }}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
+      {/* Desktop: Swiper 輪播 */}
+      <DesktopCardCarousel reading={reading} theme={theme} />
 
       {isAdmin && (
         <div className="flex justify-center -mt-4">
