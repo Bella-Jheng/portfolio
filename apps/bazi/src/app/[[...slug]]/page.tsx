@@ -55,11 +55,11 @@ export default async function MovedPage({ params }: Props) {
                 命格貓<br className="md:hidden" />搬新家了
               </h1>
               <p className="max-w-[34em] text-base leading-loose text-[#6B5D57] md:text-lg">
-                隨著用戶越來越多，命格貓搬到新網址了～
+                命格貓的貓友越來越多，所以我們搬到更大的新家啦～
                 <br />
-                這個舊網址會在<b className="text-[#2D2420]"> {CLOSE_DATE_LABEL} </b>關閉，之後請到新家找我們呦～
+                舊網址會在<b className="text-[#2D2420]"> {CLOSE_DATE_LABEL} </b>關閉，之後記得到新家找我們呦！
                 <br />
-                可以直接把新網址加到桌面，還可以收到每月運勢呦😍
+                把新網址加到手機桌面，每個月還能收到專屬運勢通知😍
               </p>
               <img
                 src="/cats/bazi-cat-default.webp"
