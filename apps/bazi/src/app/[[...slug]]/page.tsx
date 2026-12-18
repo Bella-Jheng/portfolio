@@ -46,9 +46,8 @@ export default async function MovedPage({ params }: Props) {
 
   return (
     <main>
-      <section className="bg-gradient-to-b from-[#F7E5BD] to-[#FFFDF6] px-6 pb-12 pt-6 md:pb-16 md:pt-8">
+      <section className="bg-gradient-to-b from-[#F7E5BD] to-[#FFFDF6] px-6 pb-12 pt-10 md:pb-16 md:pt-14">
         <div className="mx-auto flex max-w-5xl flex-col gap-6">
-          <img src="/logo-nobg.png" alt="命格貓 Bazi Cat" className="h-16 w-16 object-contain md:h-[72px] md:w-[72px]" />
           <div className="flex flex-wrap items-center gap-10">
             <div className="flex min-w-0 flex-[999_1_480px] flex-col gap-5">
               <p className={CAPTION}>重要公告</p>
