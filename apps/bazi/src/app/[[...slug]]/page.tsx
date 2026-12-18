@@ -46,25 +46,25 @@ export default async function MovedPage({ params }: Props) {
 
   return (
     <main>
-      <section className="bg-gradient-to-b from-[#F7E5BD] to-[#FFFDF6] px-6 pb-12 pt-10 md:pb-16 md:pt-14">
+      <section className="bg-gradient-to-b from-[#F7E5BD] to-[#FFFDF6] px-6 pb-12 pt-6 md:pb-16 md:pt-14">
         <div className="mx-auto flex max-w-5xl flex-col gap-6">
           <div className="flex flex-wrap items-center gap-10">
-            <div className="flex min-w-0 flex-[999_1_480px] flex-col gap-5">
+            <div className="flex min-w-0 flex-[999_1_480px] flex-col gap-4 md:gap-5">
               <p className={CAPTION}>重要公告</p>
               <h1 className="font-serif text-4xl font-black leading-snug md:text-[56px] md:leading-tight">
                 命格貓<br className="md:hidden" />搬新家了
               </h1>
-              <p className="max-w-[34em] text-base leading-loose text-[#6B5D57] md:text-lg">
-                命格貓的貓友越來越多，所以我們搬到更大的新家啦～
+              <p className="max-w-[34em] text-[15px] leading-relaxed text-[#6B5D57] md:leading-loose md:text-lg">
+                貓友越來越多，命格貓搬到更大的新家啦～
                 <br />
-                舊網址會在<b className="text-[#2D2420]"> {CLOSE_DATE_LABEL} </b>關閉，之後記得到新家找我們呦！
+                舊網址將於<b className="text-[#2D2420]"> {CLOSE_DATE_LABEL} </b>關閉。
                 <br />
-                把新網址加到手機桌面，每個月還能收到專屬運勢通知😍
+                加到手機桌面，每月還能收到運勢通知😍
               </p>
               <img
                 src="/cats/bazi-cat-default.webp"
                 alt="命格貓"
-                className="mx-auto h-56 w-56 object-contain md:hidden"
+                className="mx-auto h-36 w-36 object-contain md:hidden"
               />
               <MovedCountdown target={target} />
               <div className="flex flex-wrap items-center gap-2 text-sm">
