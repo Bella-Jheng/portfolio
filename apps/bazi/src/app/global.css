@@ -1,6 +1,15 @@
-/* Global styles for Bazi app */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-html, body {
-  font-family: 'Inter', sans-serif;
+html {
+  font-size: 17px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: 'Noto Sans TC', ui-sans-serif, system-ui, sans-serif;
+  background-color: #FFFDF6;
+  color: #2D2420;
 }

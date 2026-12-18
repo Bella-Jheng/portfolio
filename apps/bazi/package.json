@@ -2,9 +2,6 @@
   "name": "@trg/bazi",
   "version": "0.0.1",
   "private": true,
-  "scripts": {
-    "test": "vitest run"
-  },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.37.0",
     "@google/generative-ai": "^0.24.1",
