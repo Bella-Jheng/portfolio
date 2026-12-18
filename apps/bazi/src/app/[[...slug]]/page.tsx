@@ -55,7 +55,7 @@ export default async function MovedPage({ params }: Props) {
                 命格貓<br className="md:hidden" />搬新家了
               </h1>
               <p className="max-w-[34em] text-[15px] leading-relaxed text-[#6B5D57] md:leading-loose md:text-lg">
-                貓友越來越多，命格貓搬到更大的新家啦～
+                命格貓搬到更大的新家啦～
                 <br />
                 舊網址將於<b className="text-[#2D2420]"> {CLOSE_DATE_LABEL} </b>關閉。
                 <br />
